@@ -18,19 +18,19 @@ describe("mock workspace", () => {
   })
   it("searches names and ids without case sensitivity", () => expect(searchWorkspace(s, USERS[0], "  demo001  ").map(r => r.href)).toEqual(["/pekerja/DEMO001"]))
   it("finds consolidated attendance only for roles allowed to view attendance",()=>{
-    expect(searchWorkspace(s,USERS[0],"absensi").some(row=>row.href==="/monitoring?tab=absensi")).toBe(true)
-    expect(searchWorkspace(s,USERS[4],"absensi").some(row=>row.href==="/monitoring?tab=absensi")).toBe(false)
+    expect(searchWorkspace(s,USERS[0],"attendance").some(row=>row.href==="/monitoring?tab=absensi")).toBe(true)
+    expect(searchWorkspace(s,USERS[4],"attendance").some(row=>row.href==="/monitoring?tab=absensi")).toBe(false)
   })
   it("search returns no unrelated records", () => expect(searchWorkspace(s, USERS[0], "nonexistent-person")).toHaveLength(0))
   it("does not leak other crews through search", () => {
-    const results = searchWorkspace(s, USERS[1], "DEMO").filter(r => r.kind === "Pekerja")
+    const results = searchWorkspace(s, USERS[1], "DEMO").filter(r => r.kind === "Worker")
     expect(results.length).toBeGreaterThan(0)
-    expect(results.every(r => r.detail.endsWith("Regu COR"))).toBe(true)
+    expect(results.every(r => r.detail.endsWith("Crew COR"))).toBe(true)
   })
   it("attention links are unfinished and actionable by the chosen role", () => {
-    for (const u of USERS) expect(attentionItems(s, u).every(i => !i.selesai && i.peran.includes(u.role) && i.no !== "7")).toBe(true)
+    for (const u of USERS) expect(attentionItems(s, u).every(i => !i.selesai && (u.role === "ADMIN" || i.peran.includes(u.role)) && i.no !== "7")).toBe(true)
   })
-  it("formats the chosen calendar day without timezone drift", () => expect(tanggalLabel("2026-10-25")).toBe("25 Oktober 2026"))
+  it("formats the chosen calendar day without timezone drift", () => expect(tanggalLabel("2026-10-25")).toBe("25 October 2026"))
   it("scopes report and adaptation records without changing the shared demo", () => {
     const scoped = scopedWorkspace(s, USERS[1])
     expect(scoped.pekerja).toHaveLength(4)

@@ -1,12 +1,12 @@
 import type { Tindakan } from "./types"
 
 export const FILTER_TINDAKAN = [
-  { value: "SEMUA", label: "Semua status" },
-  { value: "MENUNGGU", label: "Menunggu laporan" },
-  { value: "VERIFIKASI", label: "Perlu verifikasi" },
-  { value: "TERVERIFIKASI", label: "Terverifikasi" },
-  { value: "BELUM_SELESAI", label: "Belum selesai" },
-  { value: "DIBATALKAN", label: "Dibatalkan" },
+  { value: "SEMUA", label: "All statuses" },
+  { value: "MENUNGGU", label: "Awaiting report" },
+  { value: "VERIFIKASI", label: "Needs verification" },
+  { value: "TERVERIFIKASI", label: "Verified" },
+  { value: "BELUM_SELESAI", label: "Not completed" },
+  { value: "DIBATALKAN", label: "Cancelled" },
 ] as const
 
 /** Presentation grouping only; never changes the recorded lifecycle. */
@@ -18,6 +18,6 @@ export function kelompokTindakan(t: Tindakan, dibatalkan: boolean) {
 }
 
 export function cocokPencarianTindakan(t: Tindakan, nama: string, query: string) {
-  const text = `${nama} ${t.id} ${t.pekerjaKode} ${t.reguKode} ${t.deskripsi}`.toLocaleLowerCase("id-ID")
-  return query.trim().toLocaleLowerCase("id-ID").split(/\s+/).every((term) => text.includes(term))
+  const text = `${nama} ${t.id} ${t.pekerjaKode} ${t.reguKode} ${t.deskripsi}`.toLocaleLowerCase("en-GB")
+  return query.trim().toLocaleLowerCase("en-GB").split(/\s+/).every((term) => text.includes(term))
 }

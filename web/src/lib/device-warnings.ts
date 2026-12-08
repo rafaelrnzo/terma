@@ -9,7 +9,7 @@ import type { AppState } from "./store-state"
 export const DEVICE_RULES = {
   coreNotAcclimatised: 38.0, // ACGIH, monitored worker not yet acclimatised
   coreAcclimatised: 38.5,
-  coreMargin: 0.5, // "waspada" band below the threshold
+  coreMargin: 0.5, // "watch" band below the threshold
   bandWatchPoints: 2,
   strainMinutes: 5, // HR ≥ 180 − age held this long
 } as const
@@ -26,8 +26,8 @@ export function deviceWarnings(s: AppState, code: string, acclimatised: boolean)
   const core = bandPhysiology(readings)?.estimate?.temperature
   if (core !== undefined) {
     const threshold = acclimatised ? DEVICE_RULES.coreAcclimatised : DEVICE_RULES.coreNotAcclimatised
-    if (core >= threshold) { result.band = "MERAH"; reasons.push(`Band: estimasi suhu inti mencapai ambang ${threshold.toFixed(1).replace(".", ",")} °C — hentikan paparan dan periksa pekerja. Nilai rinci di Klinik.`) }
-    else if (core >= threshold - DEVICE_RULES.coreMargin) { result.band = "WASPADA"; reasons.push(`Band waspada: estimasi suhu inti mendekati ambang ${threshold.toFixed(1).replace(".", ",")} °C (+${DEVICE_RULES.bandWatchPoints}).`) }
+    if (core >= threshold) { result.band = "MERAH"; reasons.push(`Band: estimated core temperature reached the ${threshold.toFixed(1)} °C threshold — stop exposure and check the worker. Details in Clinic.`) }
+    else if (core >= threshold - DEVICE_RULES.coreMargin) { result.band = "WASPADA"; reasons.push(`Band watch: estimated core temperature approaching the ${threshold.toFixed(1)} °C threshold (+${DEVICE_RULES.bandWatchPoints}).`) }
   }
 
   // Heat strain sign: heart rate held at or above 180 − age for the last five minutes (age from the consented clinic profile).
@@ -39,14 +39,14 @@ export function deviceWarnings(s: AppState, code: string, acclimatised: boolean)
     const covered = window.length > 0 && end - Date.parse(window[0].observedAt) >= (DEVICE_RULES.strainMinutes - 0.5) * 60_000
     if (covered && window.every(row => row.heartRate >= 180 - age)) {
       result.band = "MERAH"
-      reasons.push(`Band: denyut bertahan di atas batas sesuai usia selama ${DEVICE_RULES.strainMinutes} menit — hentikan paparan dan periksa pekerja. Nilai rinci di Klinik.`)
+      reasons.push(`Band: heart rate held above the age-based limit for ${DEVICE_RULES.strainMinutes} minutes — stop exposure and check the worker. Detailed values in Clinic.`)
     }
   }
 
   const drink = drinkDeficit(currentShift(s), code)
   if (drink?.behind) {
     result.drink = { visits: drink.visits, target: Math.floor(drink.target) }
-    reasons.push(`Defisit minum: ${drink.visits} dari target ${Math.floor(drink.target)} kunjungan Water Station sejauh ini. Tanda jeda kunjungan, bukan ukuran volume atau diagnosis dehidrasi.`)
+    reasons.push(`Drink deficit: ${drink.visits} of ${Math.floor(drink.target)} target Water Station visits so far. A sign of gaps between visits, not a volume measure or dehydration diagnosis.`)
   }
   return result
 }

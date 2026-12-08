@@ -1,23 +1,23 @@
 import type { Role, User } from "./types"
 
 export const NAV_GROUPS = [
-  { label: "Beranda & shift", href: "/ringkasan", routes: [{ href: "/ringkasan", label: "Beranda & shift" }] },
-  { label: "Asisten shift", href: "/asisten", routes: [{ href: "/asisten", label: "Asisten shift" }] },
-  { label: "Data pekerja", href: "/impor", routes: [{ href: "/impor", label: "Data pekerja" }] },
-  { label: "Operasional shift", href: "/rencana", routes: [{ href: "/rencana", label: "Perencanaan shift" }, { href: "/instruksi", label: "Instruksi regu" }, { href: "/tindakan", label: "Pelaksanaan & verifikasi" }] },
-  { label: "Forecasting", href: "/forecasting", routes: [{ href: "/forecasting", label: "Peta prakiraan" }] },
-  { label: "Monitoring", href: "/monitoring", routes: [{ href: "/monitoring", label: "Pantau shift" }, { href: "/pengukuran", label: "Bacaan WBGT", hiddenInNav: true }, { href: "/perangkat", label: "Perangkat IoT" }] },
-  { label: "Laporan", href: "/laporan", routes: [{ href: "/laporan", label: "Pusat laporan" }, { href: "/laporan/bulanan", label: "Rekap bulanan", hiddenInNav: true }] },
-  { label: "Klinik", href: "/klinik", routes: [{ href: "/klinik", label: "Kotak masuk Klinik" }] },
+  { label: "Home & shifts", href: "/ringkasan", routes: [{ href: "/ringkasan", label: "Home & shifts" }] },
+  { label: "Shift assistant", href: "/asisten", routes: [{ href: "/asisten", label: "Shift assistant" }] },
+  { label: "Worker data", href: "/impor", routes: [{ href: "/impor", label: "Worker data" }] },
+  { label: "Shift operations", href: "/rencana", routes: [{ href: "/rencana", label: "Shift planning" }, { href: "/instruksi", label: "Crew instructions" }, { href: "/tindakan", label: "Execution & verification" }] },
+  { label: "Forecasting", href: "/forecasting", routes: [{ href: "/forecasting", label: "Forecast map" }] },
+  { label: "Monitoring", href: "/monitoring", routes: [{ href: "/monitoring", label: "Monitor shift" }, { href: "/pengukuran", label: "WBGT readings", hiddenInNav: true }, { href: "/perangkat", label: "IoT devices" }] },
+  { label: "Reports", href: "/laporan", routes: [{ href: "/laporan", label: "Report centre" }, { href: "/laporan/bulanan", label: "Monthly summary", hiddenInNav: true }] },
+  { label: "Clinic", href: "/klinik", routes: [{ href: "/klinik", label: "Clinic inbox" }] },
 ]
 
 export const ROLE_WORKSPACE: Record<Role, { title: string; purpose: string; nav: string; href: string }> = {
-  ADMIN: { title: "Dashboard admin", purpose: "Pantau seluruh lokasi, kelola operasional, dan akses data klinik.", nav: "Dashboard admin", href: "/pengelola" },
-  KLINIK: { title: "Ruang Klinik", purpose: "Tindak lanjuti check-in, kelola persetujuan dan ringkasan pemeriksaan pekerja.", nav: "Kotak masuk Klinik", href: "/klinik" },
-  HSE: { title: "Ruang kerja HSE", purpose: "Siapkan shift, setujui rencana, lalu verifikasi laporan mandor sampai shift selesai.", nav: "Beranda & shift", href: "/hse" },
-  MANDOR: { title: "Tugas regu Anda", purpose: "Terima instruksi HSE, pantau regu, dan laporkan pekerjaan yang sudah dilaksanakan.", nav: "Tugas regu", href: "/mandor" },
-  PETUGAS_DATA: { title: "Persiapan data", purpose: "Lengkapi data pekerja, bacaan WBGT, dan prakiraan agar HSE dapat menyiapkan rencana.", nav: "Persiapan data", href: "/admin" },
-  PEGAWAI: { title: "Absensi saya", purpose: "Catat kehadiran dan kondisi tubuh Anda pada shift yang ditugaskan.", nav: "Absensi saya", href: "/pegawai" },
+  ADMIN: { title: "Admin dashboard", purpose: "Monitor all sites, manage operations, and access clinic data.", nav: "Admin dashboard", href: "/pengelola" },
+  KLINIK: { title: "Clinic workspace", purpose: "Follow up on check-ins and manage worker consents and examination summaries.", nav: "Clinic inbox", href: "/klinik" },
+  HSE: { title: "HSE workspace", purpose: "Prepare shifts, approve plans, then verify foreman reports until the shift ends.", nav: "Home & shifts", href: "/hse" },
+  MANDOR: { title: "Your crew tasks", purpose: "Receive HSE instructions, monitor your crew, and report work carried out.", nav: "Crew tasks", href: "/mandor" },
+  PETUGAS_DATA: { title: "Data preparation", purpose: "Complete worker data, WBGT readings, and forecasts so HSE can prepare the plan.", nav: "Data preparation", href: "/admin" },
+  PEGAWAI: { title: "My attendance", purpose: "Record your attendance and body condition for your assigned shift.", nav: "My attendance", href: "/pegawai" },
 }
 
 export function roleHomePath(user: User) { return ROLE_WORKSPACE[user.role].href }

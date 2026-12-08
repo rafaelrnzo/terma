@@ -8,7 +8,7 @@ export const userById = (id?: string): User | null => USERS.find((u) => u.id ===
 export const aktor = (s: AppState) => userById(s.sesi?.userId)
 
 export function audit(s: AppState, aksi: string, detail: string, nama?: string): AppState {
-  return { ...s, audit: [{ waktu: now(), aktor: nama ?? aktor(s)?.nama ?? "Belum tersedia", aksi, detail: s.demo && s.demo.versi !== "workspace-v3" ? `[DATA CONTOH] ${detail}` : detail }, ...s.audit] }
+  return { ...s, audit: [{ waktu: now(), aktor: nama ?? aktor(s)?.nama ?? "Not yet available", aksi, detail: s.demo && s.demo.versi !== "workspace-v3" ? `[SAMPLE DATA] ${detail}` : detail }, ...s.audit] }
 }
 export function notice(s: AppState, tipe: "ok" | "error" | "info", pesan: string): AppState {
   return { ...s, notice: { id: ++noticeSeq, tipe, pesan } }

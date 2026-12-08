@@ -19,7 +19,7 @@ describe("individual insight preview", () => {
     expect(result.validIntervals).toBe(0)
     expect(result.missingIntervals).toBe(8)
     expect(result.peakIsbb).toBeNull()
-    expect(result.actions.join(" ")).toContain("pengukuran WBGT")
+    expect(result.actions.join(" ")).toContain("WBGT measurement")
   })
 
   it("distinguishes blocked intervals and adaptation from measured routine plans", () => {

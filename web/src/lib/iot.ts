@@ -70,7 +70,7 @@ function stationRows(s: AppState, events: IotEvent[]) {
     const row: PengukuranWBGT = {
       zonaKode: zone, tanggal, jamMulai: jam, isbb: round1(means.reduce((sum, value) => sum + value, 0) / means.length),
       isbbMaks: round1(Math.max(...means)), slot, sampelTerakhir: event.receivedAt,
-      idAlat: event.deviceId, pencatat: "TERMA Station", kalibrasi: `${wick ? "0,7·Tnw(sumbu basah)" : "0,7·Tw(Stull, DHT11)"} + 0,3·Ta${delta ? ` + 0,2·Δglobe ${String(delta).replace(".", ",")} °C` : " (teduh, tanpa globe)"}`, origin: "AKTUAL", waktuCatat: event.receivedAt,
+      idAlat: event.deviceId, pencatat: "TERMA Station", kalibrasi: `${wick ? "0.7·Tnw(wet wick)" : "0.7·Tw(Stull, DHT11)"} + 0.3·Ta${delta ? ` + 0.2·Δglobe ${delta} °C` : " (shaded, no globe)"}`, origin: "AKTUAL", waktuCatat: event.receivedAt,
     }
     bacaan = [...bacaan.filter(item => !same(item)), row]
     changed = true
@@ -125,5 +125,5 @@ export function ingestIot(s: AppState, events: IotEvent[]): AppState {
     // Band and Water readings can raise plan warnings: recompute so changes become a new version for HSE approval.
     if ("state" in merged) next = recompute(merged.state)
   }
-  return unknownCards.length ? notice(next, "info", `Kartu ${unknownCards.at(-1)} belum terdaftar pada peserta shift. Isi "UID kartu" di data pekerja.`) : next
+  return unknownCards.length ? notice(next, "info", `Card ${unknownCards.at(-1)} is not registered to a shift participant. Fill in "Card UID" in the worker data.`) : next
 }

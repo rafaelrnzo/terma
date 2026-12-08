@@ -42,9 +42,9 @@ describe("import", () => {
     expect(s1.pekerja).toHaveLength(7)
     expect(s1.pekerja.every((p) => p.origin === "AKTUAL")).toBe(true)
     expect(s1.imporLog[0].ditolak.map((d) => d.alasan)).toEqual([
-      "Identitas duplikat dalam berkas: W002",
-      "Tanggal tidak masuk akal: 2024-02-30",
-      "Zona tidak dikenal: ZONA_X",
+      "Duplicate identity in file: W002",
+      "Implausible date: 2024-02-30",
+      "Unknown zone: ZONA_X",
     ])
     const s2 = run(s1, { type: "IMPOR_PEKERJA", csv: T_CSV_PEKERJA, source: "a.csv" })
     expect(s2.pekerja).toHaveLength(7)
@@ -57,7 +57,7 @@ describe("import", () => {
   it("WBGT import validates zone, keeps one reading per zone-hour, and re-import does not duplicate", () => {
     const s1 = run(stateAwal(T_TANGGAL), login("data-tono"), { type: "IMPOR_PENGUKURAN", csv: tCsvWbgt(), source: "w.csv" })
     expect(s1.bacaan).toHaveLength(16)
-    expect(s1.imporLog[0].ditolak[0].alasan).toBe("Zona tidak dikenal: ZONA_X")
+    expect(s1.imporLog[0].ditolak[0].alasan).toBe("Unknown zone: ZONA_X")
     const s2 = run(s1, { type: "IMPOR_PENGUKURAN", csv: tCsvWbgt(), source: "w.csv" })
     expect(s2.bacaan).toHaveLength(16)
   })
@@ -123,7 +123,7 @@ describe("follow-up lifecycle", () => {
     expect(s.pengiriman[0].kanal).toBe("WhatsApp")
     expect(t().status).toBe("DISAMPAIKAN")
 
-    s = run(s, { type: "TANDAI_GAGAL", pengirimanId: s.pengiriman[0].id, alasan: "Nomor mandor tidak aktif" })
+    s = run(s, { type: "TANDAI_GAGAL", pengirimanId: s.pengiriman[0].id, alasan: "Foreman number inactive" })
     expect(s.pengiriman[0].status).toBe("GAGAL")
     expect(t().status).toBe("DIBUAT")
 

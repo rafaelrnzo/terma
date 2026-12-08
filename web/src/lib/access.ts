@@ -24,6 +24,7 @@ export type Aksi =
   | "LAPOR_TINDAKAN"
   | "VERIFIKASI"
   | "RESET_ABSEN"
+  | "SIAPKAN_OPERASIONAL"
 
 const IZIN: Record<Aksi, Role[]> = {
   KELOLA_BAND: ["HSE"],
@@ -46,6 +47,7 @@ const IZIN: Record<Aksi, Role[]> = {
   LAPOR_TINDAKAN: ["MANDOR"],
   VERIFIKASI: ["HSE"],
   RESET_ABSEN: ["HSE", "PEGAWAI"],
+  SIAPKAN_OPERASIONAL: [], // Admin only (boleh() always allows ADMIN)
 }
 
 export class AksesDitolak extends Error {
@@ -66,8 +68,8 @@ export function wajib(user: User, aksi: Aksi, reguKode?: string) {
   if (!boleh(user, aksi, reguKode))
     throw new AksesDitolak(
       reguKode && user.role === "MANDOR"
-        ? `${user.nama} tidak ditugaskan pada regu ${reguKode}.`
-        : `Peran ${user.role} tidak berwenang untuk ${aksi}.`,
+        ? `${user.nama} is not assigned to crew ${reguKode}.`
+        : `Role ${user.role} is not authorised to ${aksi}.`,
     )
 }
 
@@ -80,14 +82,14 @@ export function lingkupPekerja(user: User, pekerja: Pekerja[]): Pekerja[] {
 
 export function lihatRegu(user: User, reguKode: string) {
   if (user.role === "MANDOR" && user.reguKode !== reguKode)
-    throw new AksesDitolak(`${user.nama} tidak ditugaskan pada regu ${reguKode}. Akses ditolak di lapisan data.`)
+    throw new AksesDitolak(`${user.nama} is not assigned to crew ${reguKode}. Access denied at the data layer.`)
 }
 
 export const LABEL_PERAN: Record<Role, string> = {
   ADMIN: "Admin",
-  KLINIK: "Klinik",
+  KLINIK: "Clinic",
   HSE: "HSE",
-  MANDOR: "Mandor",
-  PETUGAS_DATA: "Petugas data",
-  PEGAWAI: "Pegawai",
+  MANDOR: "Foreman",
+  PETUGAS_DATA: "Data officer",
+  PEGAWAI: "Employee",
 }

@@ -28,14 +28,14 @@ const isMeasured = (interval: IntervalPlan) => interval.kualitas === "TERUKUR" |
 export function individualInsight(plan?: Rencana): IndividualInsight {
   if (!plan) return {
     level: "BELUM_ADA",
-    headline: "Belum ada rencana untuk ditinjau",
-    summary: "Hitung rencana pada tanggal ini sebelum melihat sinyal paparan pekerja.",
+    headline: "No plan to review yet",
+    summary: "Calculate a plan for this date before viewing worker exposure signals.",
     validIntervals: 0,
     missingIntervals: 0,
     blockedIntervals: 0,
     peakIsbb: null,
     plannedMinutes: 0,
-    actions: ["Lengkapi penugasan dan pengukuran WBGT, lalu hitung rencana bersama HSE."],
+    actions: ["Complete the assignment and WBGT measurement, then calculate the plan with HSE."],
     reasons: [],
     intervals: [],
   }
@@ -51,34 +51,34 @@ export function individualInsight(plan?: Rencana): IndividualInsight {
   let summary: string
   if (blocked.length > 0 || plan.status === "BATASI_ATAU_PINDAHKAN") {
     level = "BATASI"
-    headline = "Ada interval yang perlu dibatasi"
-    summary = `${blocked.length} interval dengan bacaan tidak memiliki alokasi kerja pada aturan yang dipakai.${missing.length ? ` ${missing.length} interval lain belum memiliki bacaan valid.` : ""} HSE perlu meninjau perubahan tugas, lokasi, atau waktu.`
+    headline = "Some intervals need limiting"
+    summary = `${blocked.length} interval${blocked.length === 1 ? "" : "s"} with readings have no work allocation under the applied rule.${missing.length ? ` ${missing.length} other interval${missing.length === 1 ? "" : "s"} lack a valid reading.` : ""} HSE needs to review changes to task, location, or timing.`
   } else if (missing.length > 0 || valid.length === 0) {
     level = "DATA_KURANG"
-    headline = "Perkiraan belum dapat dilengkapi"
-    summary = `${missing.length} dari ${plan.intervals.length} interval belum memiliki bacaan WBGT valid. Tidak ada kesimpulan kesehatan dari celah data ini.`
+    headline = "Estimate cannot be completed yet"
+    summary = `${missing.length} of ${plan.intervals.length} intervals lack a valid WBGT reading. No health conclusion is drawn from this data gap.`
   } else if (needsReview) {
     level = "DATA_KURANG"
-    headline = "Perlu peninjauan HSE"
-    summary = "Rencana memerlukan pemeriksaan HSE sebelum paparan panas dilakukan. Lihat alasan dan sumber data di bawah."
+    headline = "HSE review needed"
+    summary = "The plan needs an HSE check before heat exposure. See the reasons and data sources below."
   } else if (plan.status === "ADAPTASI_DIPERLUKAN") {
     level = "ADAPTASI"
-    headline = "Adaptasi perlu dipantau"
-    summary = `Rencana membatasi paparan menjadi ${plan.totalKerjaMenit} menit hari ini. Pengawasan lapangan tetap diperlukan selama adaptasi.`
+    headline = "Acclimatization needs monitoring"
+    summary = `The plan limits exposure to ${plan.totalKerjaMenit} min today. Field supervision is still required during acclimatization.`
   } else {
     level = "PANTAU"
-    headline = "Pantau selama shift"
-    summary = "Rencana memiliki bacaan untuk setiap interval. Kondisi pekerja tetap perlu dipantau; status rencana bukan pernyataan sehat."
+    headline = "Monitor during the shift"
+    summary = "The plan has a reading for every interval. Worker condition still needs monitoring; plan status is not a statement of health."
   }
 
   const actions = [...plan.usulan]
-  if (missing.length > 0 && !actions.some(action => action.includes("pengukuran WBGT"))) {
-    actions.unshift("Ukur ulang WBGT pada interval yang belum memiliki bacaan valid sebelum paparan panas.")
+  if (missing.length > 0 && !actions.some(action => action.includes("WBGT measurement"))) {
+    actions.unshift("Re-measure WBGT for intervals without a valid reading before heat exposure.")
   }
   if (plan.status === "ADAPTASI_DIPERLUKAN") {
-    actions.push("Pastikan mandor memantau pekerja yang sedang adaptasi dan melaporkan keluhan panas kepada HSE.")
+    actions.push("Make sure the foreman monitors acclimatizing workers and reports heat complaints to HSE.")
   }
-  actions.push("Konfirmasi kondisi pekerja secara langsung; jika muncul gejala terkait panas, ikuti prosedur tanggap darurat lokasi.")
+  actions.push("Confirm the worker's condition in person; if heat-related symptoms appear, follow the site emergency response procedure.")
 
   return {
     level,

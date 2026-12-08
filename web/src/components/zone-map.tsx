@@ -9,28 +9,28 @@ import { DEMO_ZONE_POSITIONS } from "@/lib/zone-map"
 import { stationPlacements } from "@/lib/station-placement"
 import { useApp } from "@/lib/store"
 
-const GeographicMap = dynamic(() => import("./zone-openstreetmap"), { ssr: false, loading: () => <div className="map-loading" role="status">Memuat peta OpenStreetMap…</div> })
+const GeographicMap = dynamic(() => import("./zone-openstreetmap"), { ssr: false, loading: () => <div className="map-loading" role="status">Loading OpenStreetMap…</div> })
 
 export type MapZone = { kode: string; nama: string; value: string }
 export type ZoneMapProps = { zones: MapZone[]; selected: string; onZone: (code: string) => void; title?: string; caption?: string; center?: [number, number]; onPick?: (lat: number, lng: number) => void; picked?: { lat: number; lng: number } | null }
 
-export function ZoneMap({ zones, selected, onZone, center, onPick, picked, title = "Peta zona kerja", caption = "Pilih area untuk melihat bacaan. Warna membedakan zona, bukan tingkat risiko." }: ZoneMapProps) {
+export function ZoneMap({ zones, selected, onZone, center, onPick, picked, title = "Work zone map", caption = "Select an area to see readings. Colours distinguish zones, not risk levels." }: ZoneMapProps) {
   const [geographic, setGeographic] = useState(true)
   const placements = stationPlacements(useApp().state)
   const [error, setError] = useState(false)
   return <div className="zone-map" data-tour="map">
     <div className="map-toolbar">
-      <div><h2 className="font-heading text-base font-semibold">{title}</h2><p className="mt-1 text-xs text-muted-foreground">{geographic ? "OpenStreetMap" : "Denah zona"} · {placements.length ? `${placements.length} Station terpasang` : "posisi ilustratif"}</p></div>
-      {!geographic && <span className="map-view-label"><Layers3 className="size-3.5" aria-hidden />Isometrik</span>}
-      <div className="flex gap-1" role="group" aria-label="Tampilan peta"><Button size="sm" variant="ghost" aria-pressed={!geographic} onClick={() => setGeographic(false)}>Skema</Button><Button size="sm" variant="ghost" aria-pressed={geographic} onClick={() => { setError(false); setGeographic(true) }}>OpenStreetMap</Button></div>
+      <div><h2 className="font-heading text-base font-semibold">{title}</h2><p className="mt-1 text-xs text-muted-foreground">{geographic ? "OpenStreetMap" : "Zone layout"} · {placements.length ? `${placements.length} ${placements.length === 1 ? "Station" : "Stations"} installed` : "illustrative positions"}</p></div>
+      {!geographic && <span className="map-view-label"><Layers3 className="size-3.5" aria-hidden />Isometric</span>}
+      <div className="flex gap-1" role="group" aria-label="Map view"><Button size="sm" variant="ghost" aria-pressed={!geographic} onClick={() => setGeographic(false)}>Scheme</Button><Button size="sm" variant="ghost" aria-pressed={geographic} onClick={() => { setError(false); setGeographic(true) }}>OpenStreetMap</Button></div>
     </div>
-    {error && <p className="map-error" role="status">Peta gagal dimuat. Pakai Skema.</p>}
-    {geographic ? <GeographicMap zones={zones} selected={selected} onZone={onZone} center={center} placements={placements} onPick={onPick} picked={picked} onFailure={() => { setGeographic(false); setError(true) }} /> : <div className="zone-scheme" role="group" aria-label="Denah zona, pilih zona untuk melihat bacaan">
+    {error && <p className="map-error" role="status">Map failed to load. Use Scheme.</p>}
+    {geographic ? <GeographicMap zones={zones} selected={selected} onZone={onZone} center={center} placements={placements} onPick={onPick} picked={picked} onFailure={() => { setGeographic(false); setError(true) }} /> : <div className="zone-scheme" role="group" aria-label="Zone layout, select a zone to see readings">
       <svg className="scheme-paths" viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true"><path d="M150 100 L300 170 L450 100 M300 170 V255" fill="none" stroke="var(--border)" strokeWidth="1.5" strokeDasharray="4 5" /><circle cx="300" cy="170" r="4" fill="var(--card)" stroke="var(--input)" /></svg>
       {zones.map(z => {
         const position = DEMO_ZONE_POSITIONS[z.kode]
         if (!position) return null
-        return <button type="button" key={z.kode} className="scheme-zone" style={{ left: position.x + "%", top: position.y + "%", "--zone-fill": position.color } as CSSProperties} aria-pressed={selected === z.kode} aria-label={`Pilih ${z.nama}`} onClick={() => onZone(z.kode)}>
+        return <button type="button" key={z.kode} className="scheme-zone" style={{ left: position.x + "%", top: position.y + "%", "--zone-fill": position.color } as CSSProperties} aria-pressed={selected === z.kode} aria-label={`Select ${z.nama}`} onClick={() => onZone(z.kode)}>
           <svg className="isometric-zone" viewBox="0 0 200 110" aria-hidden="true">
             <path className="iso-ground" d="M100 23 190 65 100 107 10 65Z" />
             <g className="iso-platform">
@@ -45,6 +45,6 @@ export function ZoneMap({ zones, selected, onZone, center, onPick, picked, title
         </button>
       })}
     </div>}
-    <div className="map-caption"><p>{caption}</p><details><summary>Tentang peta</summary><p>Pin Station menunjukkan lokasi tersimpan · peta tidak melacak pekerja · © OpenStreetMap</p></details></div>
+    <div className="map-caption"><p>{caption}</p><details><summary>About the map</summary><p>Station pins show saved locations · the map does not track workers · © OpenStreetMap</p></details></div>
   </div>
 }

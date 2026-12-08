@@ -19,8 +19,8 @@ export function CardEntry({ name, code, onConfirm }: { name: string; code: strin
   return <div className="kiosk-card-entry" data-scanning={scanning}>
     <div className="kiosk-worker-card" aria-hidden><div><span>TERMA / WORKER ID</span><ContactlessPaymentIcon size={24} /></div><IdentificationCardIcon size={38} /><strong>{name}</strong><small>{code}</small><div className="card-barcode" /></div>
     <ArrowDownIcon className="kiosk-tap-arrow" size={22} aria-hidden />
-    <button className="kiosk-card-reader" onClick={tap} disabled={scanning} aria-label={`Tap kartu ${name} ke reader`}><span className="reader-rings" aria-hidden><i /><i /><i /></span><ContactlessPaymentIcon size={45} /><strong>{scanning ? "Membaca kartu…" : "Tap kartu di sini"}</strong><small>{scanning ? "Tunggu sampai pembacaan selesai" : "Seperti tap pada Water Station"}</small></button>
-    <p className="kiosk-device-note" role="status">{scanning ? "Simulasi pembacaan kartu berlangsung. Berikutnya isi kondisi tubuh." : "Simulasi tap kartu untuk akun yang sedang masuk. Reader fisik belum terhubung."}</p>
-    <Button className="w-full" onClick={tap} disabled={scanning}><ContactlessPaymentIcon />{scanning ? "Membaca kartu…" : "Tap kartu & lanjut"}</Button>
+    <button className="kiosk-card-reader" onClick={tap} disabled={scanning} aria-label={`Tap ${name}'s card on the reader`}><span className="reader-rings" aria-hidden><i /><i /><i /></span><ContactlessPaymentIcon size={45} /><strong>{scanning ? "Reading card…" : "Tap card here"}</strong><small>{scanning ? "Wait until reading finishes" : "Just like tapping at the Water Station"}</small></button>
+    <p className="kiosk-device-note" role="status">{scanning ? "Simulated card reading in progress. Next, fill in your body condition." : "Simulated card tap for the signed-in account. The physical reader is not connected yet."}</p>
+    <Button className="w-full" onClick={tap} disabled={scanning}><ContactlessPaymentIcon />{scanning ? "Reading card…" : "Tap card & continue"}</Button>
   </div>
 }

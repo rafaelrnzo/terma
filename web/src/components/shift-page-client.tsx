@@ -12,8 +12,8 @@ export function ShiftPageClient({ id }: { id: string }) {
   const target = state.management?.shifts.find(shift => shift.id === id)
   const accessible = target && (user?.role !== "MANDOR" || target.workspace.pekerja.some(worker => worker.reguKode === user.reguKode))
   useEffect(() => { if (ready && accessible) dispatch({ type: "BUKA_SHIFT", shiftId: id }) }, [ready, accessible, id, dispatch])
-  if (!ready) return <p>Memuat shift…</p>
-  if (!accessible) return <div className="summon-panel p-6"><h1 className="text-xl font-semibold">Shift tidak tersedia</h1><p className="my-4 text-sm text-muted-foreground">Shift sudah dihapus atau tidak memuat regu Anda.</p><Button asChild variant="outline"><Link href="/ringkasan">Kembali ke daftar shift</Link></Button></div>
-  if (currentShift(state)?.id !== id) return <p>Membuka shift…</p>
+  if (!ready) return <p>Loading shift…</p>
+  if (!accessible) return <div className="summon-panel p-6"><h1 className="text-xl font-semibold">Shift unavailable</h1><p className="my-4 text-sm text-muted-foreground">The shift was deleted or does not include your crew.</p><Button asChild variant="outline"><Link href="/ringkasan">Back to shift list</Link></Button></div>
+  if (currentShift(state)?.id !== id) return <p>Opening shift…</p>
   return <ShiftWorkspace key={`${id}:${user?.id}`} />
 }

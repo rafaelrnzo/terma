@@ -19,19 +19,19 @@ function offset(tanggal: string, hari: number) {
 export function dataDemo(tanggal: string) {
   const d = new Date(`${tanggal}T00:00:00Z`)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal) || isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== tanggal) {
-    throw new Error("Tanggal seed tidak valid.")
+    throw new Error("Invalid seed date.")
   }
   const lama = offset(tanggal, -730)
   const pekerja = [
     "kode_pekerja,nama,regu,tanggal_mulai,tugas,zona,apd",
-    `DEMO001,Andi (demo),COR,${tanggal},PEMBESIAN,GUDANG,Standar`,
-    `DEMO002,Rudi (demo),COR,${lama},PENGECORAN,COR_B,Standar`,
-    `DEMO003,Dedi (demo),COR,${lama},PEMBESIAN,GUDANG,Standar`,
-    `DEMO004,Eko (demo),BEK,${lama},BEKISTING,BEK_A,Standar`,
-    `DEMO005,Fajar (demo),BEK,${lama},PENGELASAN,GUDANG,Coverall tertutup`,
-    `DEMO006,Gita (demo),BEK,${lama},ANGKUT,GUDANG,Standar`,
-    `DEMO007,Hadi (demo),COR,${lama},ANGKUT,GUDANG,Standar`,
-    `DEMO008,Nia (demo),BEK,${lama},PEMERIKSAAN,GUDANG,Standar`,
+    `DEMO001,Andi (demo),COR,${tanggal},PEMBESIAN,GUDANG,Standard`,
+    `DEMO002,Rudi (demo),COR,${lama},PENGECORAN,COR_B,Standard`,
+    `DEMO003,Dedi (demo),COR,${lama},PEMBESIAN,GUDANG,Standard`,
+    `DEMO004,Eko (demo),BEK,${lama},BEKISTING,BEK_A,Standard`,
+    `DEMO005,Fajar (demo),BEK,${lama},PENGELASAN,GUDANG,Closed coverall`,
+    `DEMO006,Gita (demo),BEK,${lama},ANGKUT,GUDANG,Standard`,
+    `DEMO007,Hadi (demo),COR,${lama},ANGKUT,GUDANG,Standard`,
+    `DEMO008,Nia (demo),BEK,${lama},PEMERIKSAAN,GUDANG,Standard`,
   ].join("\n")
 
   const kehadiran = ["kode_pekerja,tanggal,status"]
@@ -51,13 +51,13 @@ export function dataDemo(tanggal: string) {
   ]
   for (const z of zona) {
     JAM_SHIFT.forEach((jam, i) => pengukuran.push(
-      `${z.kode},${tanggal},${jam},${z.nilai[i]},DEMO-${z.kode},Simulasi,Bukan alat nyata,REPLAY,${tanggal}T${String(jam).padStart(2, "0")}:00:00`,
+      `${z.kode},${tanggal},${jam},${z.nilai[i]},DEMO-${z.kode},Simulation,Not a real device,REPLAY,${tanggal}T${String(jam).padStart(2, "0")}:00:00`,
     ))
   }
   // BEK_A intentionally has no measurements: demonstrates the fail-safe path.
   const prakiraan = ["tanggal,lokasi,jam_mulai,interval_jam,suhu,kelembapan,waktu_produksi"]
   ;[7, 10, 13].forEach((jam, i) => prakiraan.push(
-    `${tanggal},SIMULASI bukan data BMKG aktual,${jam},3,${[31, 34, 33][i]},${[70, 58, 60][i]},${tanggal}T05:00:00`,
+    `${tanggal},SIMULATION not actual BMKG data,${jam},3,${[31, 34, 33][i]},${[70, 58, 60][i]},${tanggal}T05:00:00`,
   ))
   return { pekerja, kehadiran: kehadiran.join("\n"), pengukuran: pengukuran.join("\n"), prakiraan: prakiraan.join("\n") }
 }

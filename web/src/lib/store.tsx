@@ -41,7 +41,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setState(previous => ({ ...body.state, weather: previous.weather, notice: undefined }))
       setSignedOut(false)
       setSyncError("")
-    } catch { setSyncError("Server TERMA belum dapat dihubungi. Data terakhir tetap ditampilkan; perubahan baru belum dikirim.") }
+    } catch { setSyncError("The TERMA server cannot be reached. The latest data is still shown; new changes have not been sent.") }
     setReady(true)
   }, [])
 
@@ -54,11 +54,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (response.status === 401) { setSignedOut(true); return }
         // SAFETY: shape produced by /api/workspace/actions from the server-side reducer.
         const body = await response.json() as { state?: AppState; notice?: AppState["notice"]; error?: string }
-        if (!response.ok || !body.state) { setState(previous => notice(previous, "error", body.error ?? "Aksi tidak dapat diproses.")); return }
+        if (!response.ok || !body.state) { setState(previous => notice(previous, "error", body.error ?? "The action could not be processed.")); return }
         const next = body.state
         setState(previous => ({ ...next, weather: previous.weather, notice: body.notice }))
         setSyncError("")
-      } catch { setSyncError("Perubahan belum terkirim ke server TERMA. Periksa koneksi lalu ulangi aksi.") }
+      } catch { setSyncError("Changes were not sent to the TERMA server. Check the connection and retry the action.") }
     })()
   }, [])
 
@@ -68,7 +68,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const source = new EventSource("/api/workspace/stream")
     let first = true
     source.onmessage = () => { if (first) { first = false; return } void load() }
-    source.onerror = () => setSyncError("Koneksi langsung ke server terputus. Menyambung ulang…")
+    source.onerror = () => setSyncError("Live connection to the server was lost. Reconnecting…")
     source.onopen = () => setSyncError("")
     return () => source.close()
   }, [ready, signedOut, load])

@@ -6,16 +6,16 @@ import type { PengukuranWBGT, PrakiraanCuaca } from "./types"
 export const T_TANGGAL = "2026-10-24"
 
 export const T_CSV_PEKERJA = `kode_pekerja,nama,regu,tanggal_mulai,tugas,zona,apd
-W001,Andi,COR,2026-10-24,PENGECORAN,COR_B,Standar
-W002,Rudi,COR,2023-03-01,PENGECORAN,COR_B,Standar
-W003,Dedi,COR,2021-07-12,PEMBESIAN,COR_B,Standar
-W007,Hadi,COR,2022-11-01,ANGKUT,GUDANG,Standar
-W004,Eko,BEK,2022-01-10,BEKISTING,BEK_A,Standar
-W005,Fajar,BEK,2020-05-04,PENGELASAN,GUDANG,Coverall tertutup
-W006,Gita,BEK,2019-09-09,ANGKUT,GUDANG,Standar
-W002,Rudi (duplikat),COR,2023-03-01,PENGECORAN,COR_B,Standar
-W008,Joko,COR,2024-02-30,PEMBESIAN,COR_B,Standar
-W009,Lina,BEK,2024-05-01,BEKISTING,ZONA_X,Standar`
+W001,Andi,COR,2026-10-24,PENGECORAN,COR_B,Standard
+W002,Rudi,COR,2023-03-01,PENGECORAN,COR_B,Standard
+W003,Dedi,COR,2021-07-12,PEMBESIAN,COR_B,Standard
+W007,Hadi,COR,2022-11-01,ANGKUT,GUDANG,Standard
+W004,Eko,BEK,2022-01-10,BEKISTING,BEK_A,Standard
+W005,Fajar,BEK,2020-05-04,PENGELASAN,GUDANG,Closed coverall
+W006,Gita,BEK,2019-09-09,ANGKUT,GUDANG,Standard
+W002,Rudi (duplikat),COR,2023-03-01,PENGECORAN,COR_B,Standard
+W008,Joko,COR,2024-02-30,PEMBESIAN,COR_B,Standard
+W009,Lina,BEK,2024-05-01,BEKISTING,ZONA_X,Standard`
 
 function days(from: string, to: string): string[] {
   const out: string[] = []

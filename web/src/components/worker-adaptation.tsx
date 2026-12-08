@@ -16,15 +16,15 @@ import type { AcclProfile, Pekerja } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const LABEL_PEMICU = {
-  PEKERJA_BARU: "Pekerja baru",
-  KEMBALI_TANPA_PAPARAN: "Kembali ≥ 7 hari tanpa paparan",
-  RIWAYAT_TIDAK_LENGKAP: "Riwayat tidak lengkap",
+  PEKERJA_BARU: "New worker",
+  KEMBALI_TANPA_PAPARAN: "Returning after ≥ 7 days without exposure",
+  RIWAYAT_TIDAK_LENGKAP: "Incomplete history",
 } as const
 
 const LABEL_PROFIL: Record<AcclProfile | "NORMAL", string> = {
-  PEKERJA_BARU: "Pekerja baru (20%, +20 poin/hari)",
-  BERPENGALAMAN_KEMBALI: "Berpengalaman kembali (50/60/80/100%)",
-  NORMAL: "Normal (tidak perlu adaptasi)",
+  PEKERJA_BARU: "New worker (20%, +20 points/day)",
+  BERPENGALAMAN_KEMBALI: "Experienced, returning (50/60/80/100%)",
+  NORMAL: "Normal (no adaptation needed)",
 }
 
 export function WorkerAdaptation({ p, compact = false, onSaved }: { p: Pekerja; compact?: boolean; onSaved?: () => void }) {
@@ -52,22 +52,22 @@ export function WorkerAdaptation({ p, compact = false, onSaved }: { p: Pekerja; 
       <CardContent className="adaptation-grid grid grid-cols-1 gap-6 md:grid-cols-2">
         <div data-adaptation-calendar className="min-w-0 space-y-3">
           <div>
-            <div className="mb-1 text-xs font-medium text-muted-foreground">Kehadiran · 14 hari</div>
+            <div className="mb-1 text-xs font-medium text-muted-foreground">Attendance · 14 days</div>
             <Kalender p={p} />
           </div>
           <div>
-            <div className="mb-1 text-xs font-medium text-muted-foreground">Paparan terkonfirmasi</div>
+            <div className="mb-1 text-xs font-medium text-muted-foreground">Confirmed exposure</div>
             <div className="text-sm">
               {konf
-                ? `Profil ${LABEL_PROFIL[konf.profil].split(" (")[0].toLowerCase()}, hari adaptasi ke-${konf.hariAdaptasi}`
-                : "Belum dikonfirmasi"}
+                ? `${LABEL_PROFIL[konf.profil].split(" (")[0]} profile, adaptation day ${konf.hariAdaptasi}`
+                : "Not yet confirmed"}
             </div>
           </div>
         </div>
         <div className="adaptation-editor min-w-0 space-y-4 border-t pt-5 md:border-t-0 md:border-l md:pt-0 md:pl-6">
           <div className="grid grid-cols-[minmax(0,1fr)_5rem] gap-3">
             <div className="space-y-1">
-              <Label htmlFor={`profil-${p.kode}`}>Profil adaptasi</Label>
+              <Label htmlFor={`profil-${p.kode}`}>Adaptation profile</Label>
               <Select value={profil} onValueChange={value => { if (value === "PEKERJA_BARU" || value === "BERPENGALAMAN_KEMBALI" || value === "NORMAL") setProfil(value) }} disabled={!izin("KONFIRMASI_PAPARAN")}>
                 <SelectTrigger id={`profil-${p.kode}`} className="w-full bg-card">
                   <SelectValue />
@@ -75,20 +75,20 @@ export function WorkerAdaptation({ p, compact = false, onSaved }: { p: Pekerja; 
                 <SelectContent>
                   {(["PEKERJA_BARU", "BERPENGALAMAN_KEMBALI", "NORMAL"] as const).map((x) => (
                     <SelectItem key={x} value={x}>
-                      {x === "PEKERJA_BARU" ? "Pekerja baru" : x === "BERPENGALAMAN_KEMBALI" ? "Berpengalaman kembali" : "Normal"}
+                      {x === "PEKERJA_BARU" ? "New worker" : x === "BERPENGALAMAN_KEMBALI" ? "Experienced, returning" : "Normal"}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1">
-              <Label htmlFor={`hari-${p.kode}`}>Hari ke-</Label>
-              <OptionSelect id={`hari-${p.kode}`} value={hari} onValueChange={setHari} disabled={profil === "NORMAL" || !izin("KONFIRMASI_PAPARAN")} options={Array.from({length:paper ? 14 : 5},(_,i)=>({value:String(i+1),label:String(i+1)}))} searchPlaceholder="Cari hari adaptasi…" />
+              <Label htmlFor={`hari-${p.kode}`}>Day</Label>
+              <OptionSelect id={`hari-${p.kode}`} value={hari} onValueChange={setHari} disabled={profil === "NORMAL" || !izin("KONFIRMASI_PAPARAN")} options={Array.from({length:paper ? 14 : 5},(_,i)=>({value:String(i+1),label:String(i+1)}))} searchPlaceholder="Search adaptation day…" />
             </div>
           </div>
-          <div className="adaptation-limit"><span>Batas kerja harian</span><strong>{Math.round((persen / 100) * 480)}<small>menit</small></strong><p>{persen}% × 480 menit</p></div>
+          <div className="adaptation-limit"><span>Daily work limit</span><strong>{Math.round((persen / 100) * 480)}<small>min</small></strong><p>{persen}% × 480 min</p></div>
           <Button disabled={!izin("KONFIRMASI_PAPARAN")} onClick={() => { dispatch({ type: "KONFIRMASI", pekerjaKode: p.kode, profil, hari: profil === "NORMAL" ? 1 : Number(hari) }); onSaved?.() }}>
-            {konf ? "Perbarui konfirmasi" : "Konfirmasi riwayat paparan"}
+            {konf ? "Update confirmation" : "Confirm exposure history"}
           </Button>
         </div>
       </CardContent>
@@ -105,19 +105,19 @@ export function Kalender({ p }: { p: Pekerja }) {
     d.setUTCDate(d.getUTCDate() - i)
     hari.push(d.toISOString().slice(0, 10))
   }
-  const tanggalPendek = (date: string) => new Date(date + "T00:00:00Z").toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" })
+  const tanggalPendek = (date: string) => new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
   return (
     <div className="max-w-full">
     <p className="mb-2 text-xs text-muted-foreground">{tanggalPendek(hari[0])}–{tanggalPendek(hari[13])}</p>
-    <div className="adaptation-calendar grid w-fit grid-cols-[repeat(7,28px)] gap-1" role="list" aria-label={`Kehadiran 14 hari ${p.nama}`}>
+    <div className="adaptation-calendar grid w-fit grid-cols-[repeat(7,28px)] gap-1" role="list" aria-label={`14-day attendance for ${p.nama}`}>
       {hari.map((h) => {
         const k = state.kehadiran.find((x) => x.pekerjaKode === p.kode && x.tanggal === h)
         return (
           <span
             key={h}
             role="listitem"
-            aria-label={`${h}: ${k?.status ?? "tidak ada catatan"}`}
-            title={`${h}: ${k?.status ?? "tidak ada catatan"}`}
+            aria-label={`${h}: ${k?.status ?? "no record"}`}
+            title={`${h}: ${k?.status ?? "no record"}`}
             className="flex flex-col items-center gap-1"
           >
             <span className="text-xs tabular-nums text-muted-foreground" aria-hidden>{Number(h.slice(8))}</span>

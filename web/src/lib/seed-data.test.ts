@@ -33,7 +33,7 @@ describe("demo seed", () => {
     expect(s.pekerja.every((p) => p.origin === "SINTETIS" && p.nama.includes("demo"))).toBe(true)
     expect(s.bacaan.every((b) => b.origin === "REPLAY")).toBe(true)
     expect(s.rencana.every((r) => r.kualitas !== "TERUKUR")).toBe(true)
-    expect(s.prakiraan.every((p) => p.lokasi.includes("SIMULASI"))).toBe(true)
+    expect(s.prakiraan.every((p) => p.lokasi.includes("SIMULATION"))).toBe(true)
     expect(s.rencana.find((r) => r.pekerjaKode === "DEMO004")?.kualitas).toBe("PRAKIRAAN_SAJA")
     expect(s.rencana.find((r) => r.pekerjaKode === "DEMO001")?.batasHarianMenit).toBe(96)
     expect(s.rencana.find((r) => r.pekerjaKode === "DEMO003")?.batasHarianMenit).toBe(240)
@@ -42,14 +42,14 @@ describe("demo seed", () => {
   it("includes clearly labelled simulated delivery, acknowledgement, reporting and verification", () => {
     const s = seed()
     expect(s.pengiriman).toHaveLength(2)
-    expect(s.pengiriman.every((p) => p.status === "DIBAGIKAN_MANUAL" && p.isi.startsWith("SUMBER: DATA CONTOH HISTORIS"))).toBe(true)
-    expect(isiPesan(s, "COR").teks).toContain("DATA CONTOH HISTORIS")
-    expect(s.audit.every((a) => a.detail.startsWith("[DATA CONTOH]"))).toBe(true)
+    expect(s.pengiriman.every((p) => p.status === "DIBAGIKAN_MANUAL" && p.isi.startsWith("SOURCE: HISTORICAL SAMPLE DATA"))).toBe(true)
+    expect(isiPesan(s, "COR").teks).toContain("HISTORICAL SAMPLE DATA")
+    expect(s.audit.every((a) => a.detail.startsWith("[SAMPLE DATA]"))).toBe(true)
     expect(s.tindakan).toHaveLength(5)
     expect(new Set(s.tindakan.map((t) => t.status))).toEqual(new Set(["TERVERIFIKASI", "TINDAKAN_DILAPORKAN", "DIAKUI", "DISAMPAIKAN"]))
     const t = s.tindakan.find((t) => t.pekerjaKode === "DEMO001")!
     expect([t.menitDirencanakan, t.menitDilaporkan, t.menitDiverifikasi]).toEqual([96, 80, 75])
-    expect(t.pemeriksa).toContain("simulasi")
+    expect(t.pemeriksa).toContain("simulated")
   })
 
   it.each(["2026-10-25", "2027-01-01", "2028-03-01"])("shifts dates and attendance to %s", (tanggal) => {
@@ -67,7 +67,7 @@ describe("demo seed", () => {
     s = reducer(s, { type: "UBAH_PENUGASAN", pekerjaKode: "DEMO007", tugasKode: "PEMERIKSAAN", zonaKode: "COR_B" })
     const repeated = reducer(s, { type: "MUAT_DEMO" })
     expect({ ...repeated, notice: undefined }).toEqual({ ...s, notice: undefined })
-    expect(repeated.notice?.pesan).toContain("Tidak ada data yang ditimpa")
+    expect(repeated.notice?.pesan).toContain("No data was overwritten")
   })
 
   it.each(["pekerja", "penugasan", "kehadiran", "konfirmasi", "bacaan", "prakiraan", "rencana", "tindakan", "pengiriman", "imporLog"] as const)("preserves existing %s even if other collections are empty", (key) => {
@@ -88,7 +88,7 @@ describe("demo seed", () => {
 
   it("rejects anonymous or invalid-date requests and keeps prior audit entries", () => {
     expect(reducer({ ...stateAwal(), sesi: null }, { type: "MUAT_DEMO" }).notice?.tipe).toBe("error")
-    expect(() => dataDemo("2026-02-30")).toThrow("Tanggal seed tidak valid")
+    expect(() => dataDemo("2026-02-30")).toThrow("Invalid seed date")
     expect(reducer(stateAwal("2026-02-30"), { type: "MUAT_DEMO" }).demo).toBeUndefined()
     const initial = stateAwal()
     initial.audit.push({ waktu: "2026-10-25T00:00:00Z", aktor: "Ratna", aksi: "LAMA", detail: "Audit sebelum seed" })

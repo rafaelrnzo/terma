@@ -56,29 +56,29 @@ export function clinicInbox(s: AppState, user: User, date: string) {
 }
 export function manageClinic(s: AppState, action: ClinicAction): AppState {
   const m = managementOf(s), clinic = clinicOf(s)
-  if (s.sesi?.userId === undefined) return notice(s, "error", "Pilih akun Klinik.")
+  if (s.sesi?.userId === undefined) return notice(s, "error", "Select a Clinic account.")
   const code = action.type === "SIMPAN_PROFIL_MEDIS" ? action.input.pekerjaKode : action.pekerjaKode
-  if (!m.workers.some(worker => worker.kode === code)) return notice(s, "error", "Pekerja tidak ditemukan.")
-  if (action.type === "AKSES_PROFIL_MEDIS") return audit(s, "AKSES_PROFIL_MEDIS", `${code}: profil Klinik ${hasConsent(s,code,"MCU") ? "dibuka dengan persetujuan aktif" : "ditahan tanpa persetujuan aktif"}.`)
+  if (!m.workers.some(worker => worker.kode === code)) return notice(s, "error", "Worker not found.")
+  if (action.type === "AKSES_PROFIL_MEDIS") return audit(s, "AKSES_PROFIL_MEDIS", `${code}: Clinic profile ${hasConsent(s,code,"MCU") ? "opened with active consent" : "withheld without active consent"}.`)
   let next = clinic
   if (action.type === "PERSETUJUAN_MEDIS") {
-    if (!CONSENT_KINDS.includes(action.jenis)) return notice(s, "error", "Jenis persetujuan tidak tersedia.")
+    if (!CONSENT_KINDS.includes(action.jenis)) return notice(s, "error", "Consent type not available.")
     const consent: WorkerConsent = { pekerjaKode: code, jenis: action.jenis, aktif: action.aktif, waktu: now(), oleh: s.sesi.userId }
     next = { ...clinic, consents: [...clinic.consents.filter(row => !(row.pekerjaKode === code && row.jenis === action.jenis)), consent] }
   } else if (action.type === "SIMPAN_PROFIL_MEDIS") {
-    if (!hasConsent(s, code, "MCU")) return notice(s, "error", "Persetujuan MCU aktif diperlukan. Nilai medis tidak disimpan.")
+    if (!hasConsent(s, code, "MCU")) return notice(s, "error", "Active MCU consent is required. Medical values were not saved.")
     const p = action.input
-    if ((p.tinggiCm !== undefined && (!Number.isFinite(p.tinggiCm) || p.tinggiCm < 50 || p.tinggiCm > 250)) || (p.beratKg !== undefined && (!Number.isFinite(p.beratKg) || p.beratKg < 20 || p.beratKg > 350)) || p.catatan.length > 1000 || (p.obatBerisiko && !hasConsent(s, code, "OBAT"))) return notice(s, "error", "Periksa tinggi, berat, catatan, dan persetujuan obat.")
-    if ([p.hipertensi,p.diabetes,p.jantung,p.riwayatPanas,p.obatBerisiko].some(value => typeof value !== "boolean")) return notice(s, "error", "Flag kondisi harus diisi petugas Klinik.")
-    if (p.tanggalLahir && (!tanggalValid(p.tanggalLahir) || p.tanggalLahir > s.tanggal)) return notice(s, "error", "Tanggal lahir tidak valid.")
+    if ((p.tinggiCm !== undefined && (!Number.isFinite(p.tinggiCm) || p.tinggiCm < 50 || p.tinggiCm > 250)) || (p.beratKg !== undefined && (!Number.isFinite(p.beratKg) || p.beratKg < 20 || p.beratKg > 350)) || p.catatan.length > 1000 || (p.obatBerisiko && !hasConsent(s, code, "OBAT"))) return notice(s, "error", "Check height, weight, notes, and medication consent.")
+    if ([p.hipertensi,p.diabetes,p.jantung,p.riwayatPanas,p.obatBerisiko].some(value => typeof value !== "boolean")) return notice(s, "error", "Condition flags must be filled in by Clinic staff.")
+    if (p.tanggalLahir && (!tanggalValid(p.tanggalLahir) || p.tanggalLahir > s.tanggal)) return notice(s, "error", "Invalid date of birth.")
     next = { ...clinic, profiles: [...clinic.profiles.filter(row => row.pekerjaKode !== code), { ...p, waktu: now() }] }
   } else {
-    if (!["PANGGIL","DIPERIKSA","BATASI"].includes(action.status) || action.catatan.trim().length < 5 || action.catatan.length > 1000) return notice(s, "error", "Isi tindak lanjut Klinik dan catatan minimal lima karakter.")
-    if (currentShift(s)?.status === "CLOSED") return notice(s, "error", "Shift tertutup tidak dapat diubah.")
+    if (!["PANGGIL","DIPERIKSA","BATASI"].includes(action.status) || action.catatan.trim().length < 5 || action.catatan.length > 1000) return notice(s, "error", "Enter a Clinic follow-up and a note of at least five characters.")
+    if (currentShift(s)?.status === "CLOSED") return notice(s, "error", "A closed shift cannot be changed.")
     next = { ...clinic, followups: [...clinic.followups.filter(row => !(row.pekerjaKode === code && row.tanggal === s.tanggal)), { pekerjaKode: code, tanggal: s.tanggal, status: action.status, catatan: action.catatan.trim(), waktu: now(), oleh: s.sesi.userId }] }
   }
-  const updated = audit({ ...s, management: { ...m, clinic: next } }, action.type, `${code}: catatan Klinik diperbarui; rincian dibatasi menurut peran.`)
-  return notice(currentShift(s)?.status !== "CLOSED" ? recompute(updated) : updated, "ok", "Catatan Klinik tersimpan. Perubahan rencana ditinjau HSE tanpa rincian medis.")
+  const updated = audit({ ...s, management: { ...m, clinic: next } }, action.type, `${code}: Clinic notes updated; details restricted by role.`)
+  return notice(currentShift(s)?.status !== "CLOSED" ? recompute(updated) : updated, "ok", "Clinic notes saved. Plan changes are reviewed by HSE without medical details.")
 }
 
 /** Whole years between an ISO birth date and an ISO date. */

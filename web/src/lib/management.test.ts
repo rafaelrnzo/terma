@@ -7,13 +7,13 @@ import { initialDemoState } from "./store"
 import type { WorkerInput } from "./management-types"
 
 const date = "2026-10-31"
-const worker: WorkerInput = { kode: "PK01", nama: "Adi", reguKode: "COR", tanggalMulai: date, tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standar" }
+const worker: WorkerInput = { kode: "PK01", nama: "Adi", reguKode: "COR", tanggalMulai: date, tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standard" }
 const run = (state: AppState, ...actions: Action[]) => actions.reduce(reducer, state)
 const add = { type: "SIMPAN_PEKERJA", input: worker } satisfies Action
-const create = { type: "BUAT_SHIFT", tanggal: date, nama: "Shift pagi", workerCodes: [worker.kode] } satisfies Action
+const create = { type: "BUAT_SHIFT", tanggal: date, nama: "Morning shift", workerCodes: [worker.kode] } satisfies Action
 function draft() { return run(emptyWorkspaceState(date), add, create) }
 function approved() {
-  let state = run(draft(), { type: "CATAT_CHECKIN", persetujuan: true, pekerjaKode: worker.kode, kondisi: "BAIK", keluhan: [] }, { type: "TINJAU_KONDISI", pekerjaKode: worker.kode, hasil: "LANJUT_TINJAU_RENCANA", catatan: "Tindak lanjut awal ditinjau HSE sesuai SOP perusahaan" }, { type: "KONFIRMASI", pekerjaKode: worker.kode, profil: "PEKERJA_BARU", hari: 1 })
+  let state = run(draft(), { type: "CATAT_CHECKIN", persetujuan: true, pekerjaKode: worker.kode, kondisi: "BAIK", keluhan: [] }, { type: "TINJAU_KONDISI", pekerjaKode: worker.kode, hasil: "LANJUT_TINJAU_RENCANA", catatan: "Initial follow-up reviewed by HSE per company SOP" }, { type: "KONFIRMASI", pekerjaKode: worker.kode, profil: "PEKERJA_BARU", hari: 1 })
   const csv = "zona,tanggal,jam_mulai,isbb,id_alat,pencatat,kalibrasi,asal,waktu_catat\n" + Array.from({ length: 8 }, (_, i) => `GUDANG,${date},${i + 8},26,WBGT01,HSE,2026-10-01,REPLAY,${date}T${String(i + 8).padStart(2, "0")}:00:00+07:00`).join("\n")
   state = run(state, { type: "IMPOR_PENGUKURAN", csv, source: "readings.csv" }, { type: "HITUNG_RENCANA" })
   for (const plan of rencanaAktif(state)) state = reducer(state, { type: "SETUJUI", rencanaId: plan.id })
@@ -33,13 +33,13 @@ function verified() {
 
 describe("WhatsApp instruction simulation", () => {
   it("persists its simulated channel without provider delivery proof or foreman acknowledgement", () => {
-    const state=run(approved(), {type:"TERBITKAN_SHIFT",shiftId:date}, {type:"BAGIKAN",reguKode:"COR",kanal:"WhatsApp · simulasi"})
+    const state=run(approved(), {type:"TERBITKAN_SHIFT",shiftId:date}, {type:"BAGIKAN",reguKode:"COR",kanal:"WhatsApp · simulation"})
     const restored=readDemoState(JSON.stringify(state))
-    expect(restored.pengiriman[0].kanal).toBe("WhatsApp · simulasi")
+    expect(restored.pengiriman[0].kanal).toBe("WhatsApp · simulation")
     expect(restored.pengiriman[0].status).toBe("DIBAGIKAN_MANUAL")
     expect(restored.pengiriman[0].diakui).toBe(false)
     expect(restored.tindakan.every(action=>action.status==="DISAMPAIKAN")).toBe(true)
-    const again=reducer(restored,{type:"BAGIKAN",reguKode:"COR",kanal:"WhatsApp · simulasi"})
+    const again=reducer(restored,{type:"BAGIKAN",reguKode:"COR",kanal:"WhatsApp · simulation"})
     expect(again.pengiriman).toHaveLength(1)
   })
 })
@@ -61,7 +61,7 @@ describe("worker master CRUD", () => {
     }
   })
   it("edits and deletes unused workers, checking the last revision", () => {
-    let state = run(emptyWorkspaceState(date), add, { type: "SIMPAN_PEKERJA", input: { ...worker, nama: "Adi baru" }, previousCode: worker.kode, expectedRevision: 1 })
+    let state = run(emptyWorkspaceState(date), add, { type: "SIMPAN_PEKERJA", input: { ...worker, nama: "New Adi" }, previousCode: worker.kode, expectedRevision: 1 })
     expect(managementOf(state).workers[0].revision).toBe(2)
     state = reducer(state, { type: "HAPUS_PEKERJA", kode: worker.kode, expectedRevision: 1 })
     expect(state.notice?.tipe).toBe("error")
@@ -70,7 +70,7 @@ describe("worker master CRUD", () => {
     expect(managementOf(state).assignments).toHaveLength(0)
   })
   it("archives referenced workers and preserves shift identity after master changes", () => {
-    let state = run(draft(), { type: "SIMPAN_PEKERJA", input: { ...worker, nama: "Nama baru", zonaKode: "COR_B" }, previousCode: worker.kode, expectedRevision: 1 })
+    let state = run(draft(), { type: "SIMPAN_PEKERJA", input: { ...worker, nama: "New name", zonaKode: "COR_B" }, previousCode: worker.kode, expectedRevision: 1 })
     expect(state.pekerja[0].nama).toBe("Adi")
     expect(state.penugasan[0].zonaKode).toBe("GUDANG")
     state = reducer(state, { type: "HAPUS_PEKERJA", kode: worker.kode, expectedRevision: 2 })
@@ -99,8 +99,8 @@ describe("explicit shift lifecycle", () => {
     expect(reducer(draft(), create).notice?.tipe).toBe("error")
   })
   it("creates, edits and deletes a draft while keeping worker master data", () => {
-    let state = run(draft(), { type: "UBAH_SHIFT", shiftId: date, nama: "Shift diperbarui", workerCodes: [worker.kode] })
-    expect(currentShift(state)?.nama).toBe("Shift diperbarui")
+    let state = run(draft(), { type: "UBAH_SHIFT", shiftId: date, nama: "Updated shift", workerCodes: [worker.kode] })
+    expect(currentShift(state)?.nama).toBe("Updated shift")
     expect(state.kehadiran.some(row => row.tanggal === date)).toBe(false)
     state = reducer(state, { type: "HAPUS_SHIFT", shiftId: date })
     expect(currentShift(state)).toBeUndefined()
@@ -148,9 +148,9 @@ describe("explicit shift lifecycle", () => {
     const blocked = reducer(state, { type: "UBAH_PENUGASAN", pekerjaKode: worker.kode, zonaKode: "COR_B", tugasKode: "ANGKUT" })
     expect(blocked.penugasan).toEqual(state.penugasan)
     expect(blocked.notice?.tipe).toBe("error")
-    let next = reducer(state, { type: "SIMPAN_PEKERJA", input: { ...worker, nama: "Adi baru" }, previousCode: worker.kode, expectedRevision: 1 })
+    let next = reducer(state, { type: "SIMPAN_PEKERJA", input: { ...worker, nama: "New Adi" }, previousCode: worker.kode, expectedRevision: 1 })
     next = reducer(next, { ...create, tanggal: "2026-11-01" })
-    expect(next.pekerja[0].nama).toBe("Adi baru")
+    expect(next.pekerja[0].nama).toBe("New Adi")
     next = reducer(next, { type: "BUKA_SHIFT", shiftId: date })
     expect(currentShift(next)?.status).toBe("CLOSED")
     expect(next.pekerja[0].nama).toBe("Adi")
@@ -164,7 +164,7 @@ describe("explicit shift lifecycle", () => {
     expect(state.notice?.tipe).toBe("error")
   })
   it("checkpoints drafts when switching and denies another crew access", () => {
-    let state = run(draft(), { type: "CATAT_CHECKIN", persetujuan: true, pekerjaKode: worker.kode, kondisi: "BAIK", keluhan: [] }, { type: "TINJAU_KONDISI", pekerjaKode: worker.kode, hasil: "LANJUT_TINJAU_RENCANA", catatan: "Tindak lanjut awal ditinjau HSE sesuai SOP perusahaan" }, { type: "KONFIRMASI", pekerjaKode: worker.kode, profil: "NORMAL", hari: 1 }, { ...create, tanggal: "2026-11-01" }, { type: "BUKA_SHIFT", shiftId: date })
+    let state = run(draft(), { type: "CATAT_CHECKIN", persetujuan: true, pekerjaKode: worker.kode, kondisi: "BAIK", keluhan: [] }, { type: "TINJAU_KONDISI", pekerjaKode: worker.kode, hasil: "LANJUT_TINJAU_RENCANA", catatan: "Initial follow-up reviewed by HSE per company SOP" }, { type: "KONFIRMASI", pekerjaKode: worker.kode, profil: "NORMAL", hari: 1 }, { ...create, tanggal: "2026-11-01" }, { type: "BUKA_SHIFT", shiftId: date })
     expect(state.konfirmasi[0].profil).toBe("NORMAL")
     state = run(state, { type: "LOGIN", userId: "mandor-sari" }, { type: "BUKA_SHIFT", shiftId: "2026-11-01" })
     expect(state.tanggal).toBe(date)

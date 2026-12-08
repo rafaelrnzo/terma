@@ -10,13 +10,13 @@ import { DOSE_RULES, overtimeStreak } from "./heat-dose"
 import { ACCL_RULES, greenLastShifts, heatWave, hotterZoneMove } from "./acclimatisation-triggers"
 import { DEVICE_RULES, deviceWarnings } from "./device-warnings"
 
-/** Flowchart Perhitungan TERMA §2–4. Versioned draft parameters, not clinical validation. */
+/** TERMA calculation flowchart (Flowchart Perhitungan TERMA) §2–4. Versioned draft parameters, not clinical validation. */
 export const PAPER_RULES = {
   version: "TERMA 2026.1",
   points: { acclEarly: 3, acclLate: 2, unwell: 2, closedPpe: 1 },
   redScore: 5, yellowScore: 3, redMargin: 1, yellowMargin: 2,
   forecastCalibration: { a: 0, b: 1, calibrated: false },
-  ppe: { Standar: 0, "Pakaian kerja biasa": 0, "Coverall kain": 0, "Coverall SMS": 0.5, "Coverall polyolefin": 1, "Dua lapis kain": 3 } as Record<string, number>,
+  ppe: { Standard: 0, "Regular work clothes": 0, "Cloth coverall": 0, "Coverall SMS": 0.5, "Coverall polyolefin": 1, "Two cloth layers": 3 } as Record<string, number>,
 } as const
 
 /** Display name of a plan's rule set; plans saved before the rename keep the same rules. */
@@ -41,18 +41,18 @@ export function paperPersonalRisk(s: AppState, worker: Pekerja) {
   const day = confirmation?.profil !== "NORMAL" ? confirmation?.hariAdaptasi : undefined
   const factors: string[] = []
   let points = 0
-  if (day && day <= 7) { const value = day <= 3 ? PAPER_RULES.points.acclEarly : PAPER_RULES.points.acclLate; points += value; factors.push(`Aklimatisasi hari ${day} (+${value})`) }
+  if (day && day <= 7) { const value = day <= 3 ? PAPER_RULES.points.acclEarly : PAPER_RULES.points.acclLate; points += value; factors.push(`Acclimatisation day ${day} (+${value})`) }
   // Acclimatisation ends at day ≥ 5 only after three green shifts; otherwise it continues up to day 14.
-  else if (day && day <= ACCL_RULES.maxDays && !greenLastShifts(s, worker.kode)) { points += ACCL_RULES.extensionPoints; factors.push(`Perpanjangan aklimatisasi hari ${day}, belum hijau 3 shift (+${ACCL_RULES.extensionPoints})`) }
+  else if (day && day <= ACCL_RULES.maxDays && !greenLastShifts(s, worker.kode)) { points += ACCL_RULES.extensionPoints; factors.push(`Acclimatisation extended, day ${day}, not green for 3 shifts (+${ACCL_RULES.extensionPoints})`) }
   const checkin = currentShift(s)?.readiness?.checkins.find(row => row.pekerjaKode === worker.kode)
-  if (checkin && checkin.kondisi !== "BAIK") { points += PAPER_RULES.points.unwell; factors.push("Ada faktor kesehatan hari ini") }
+  if (checkin && checkin.kondisi !== "BAIK") { points += PAPER_RULES.points.unwell; factors.push("Health factor present today") }
   const medical = medicalRiskPoints(s, worker.kode)
-  if (medical.points) { points += medical.points; if (!factors.some(factor => factor.startsWith("Ada faktor kesehatan"))) factors.push("Ada faktor kesehatan") }
+  if (medical.points) { points += medical.points; if (!factors.some(factor => factor.startsWith("Health factor present"))) factors.push("Health factor present") }
   // Yesterday's final drink deficit raises today's score (flowchart: P +1 when deficit > 0.25).
   const previous = managementOf(s).shifts.filter(row => row.tanggal < s.tanggal).toSorted((a, b) => b.tanggal.localeCompare(a.tanggal))[0]
   const yesterday = drinkDeficit(previous, worker.kode)
-  if (yesterday && yesterday.deficit > DRINK_RULES.tomorrowPointDeficit) { points += 1; factors.push(`Defisit minum shift sebelumnya ${Math.round(yesterday.deficit * 100)}% (+1)`) }
-  if (overtimeStreak(s, worker.kode)) { points += 1; factors.push(`Lembur ${DOSE_RULES.overtimeDays} shift berturut-turut (+1)`) }
+  if (yesterday && yesterday.deficit > DRINK_RULES.tomorrowPointDeficit) { points += 1; factors.push(`Previous shift drinking deficit ${Math.round(yesterday.deficit * 100)}% (+1)`) }
+  if (overtimeStreak(s, worker.kode)) { points += 1; factors.push(`Overtime ${DOSE_RULES.overtimeDays} consecutive shifts (+1)`) }
   const devices = deviceWarnings(s, worker.kode, !day || day > 7)
   if (devices.band === "WASPADA") points += DEVICE_RULES.bandWatchPoints
   factors.push(...devices.reasons)
@@ -79,20 +79,20 @@ export function calculatePaperPlan(s: AppState, worker: Pekerja): Omit<Rencana, 
   const dailyCap = stop || unknownPpe ? 0 : Math.round(percent / 100 * NORMAL_PAPARAN_MENIT * (wave?.firstDay ? ACCL_RULES.heatWaveCut : 1))
   const reference = ATURAN_FIXTURE.rows.find(row => row.nab[task.beban] !== undefined)?.nab[task.beban]
   const reasons = [...risk.factors]
-  if (!risk.medicalAvailable) reasons.push("Tanpa data medis berizin.")
-  if (moved) reasons.push(`Pindah dari ${moved.from} ke zona rata-rata ${moved.delta.toFixed(1).replace(".", ",")} °C lebih panas: aklimatisasi ulang perlu dikonfirmasi HSE.`)
-  if (wave) reasons.push(wave.firstDay ? `Gelombang panas hari pertama (ISBB maks +${wave.delta.toFixed(1).replace(".", ",")} °C dari rata-rata 7 hari): batas harian −50%.` : `Gelombang panas berlanjut (+${wave.delta.toFixed(1).replace(".", ",")} °C dari rata-rata 7 hari).`)
-  if (requiresConfirmation) reasons.push("Riwayat adaptasi perlu dikonfirmasi HSE.")
-  if (unknownPpe) reasons.push("Jenis APD belum memiliki koreksi pada konfigurasi aturan.")
-  if (restriction) reasons.push("Pembatasan kerja dari Klinik: tinjau ulang penugasan tanpa rincian medis.")
-  if (risk.day) reasons.push(`${percent}% × ${NORMAL_PAPARAN_MENIT} menit = ${dailyCap} menit.`)
+  if (!risk.medicalAvailable) reasons.push("No consented medical data.")
+  if (moved) reasons.push(`Moved from ${moved.from} to a zone on average ${moved.delta.toFixed(1)} °C hotter: re-acclimatisation must be confirmed by HSE.`)
+  if (wave) reasons.push(wave.firstDay ? `Heatwave day one (WBGT max +${wave.delta.toFixed(1)} °C above the 7-day average): daily limit −50%.` : `Heatwave continuing (+${wave.delta.toFixed(1)} °C above the 7-day average).`)
+  if (requiresConfirmation) reasons.push("Adaptation history needs HSE confirmation.")
+  if (unknownPpe) reasons.push("This PPE type has no correction in the rule configuration.")
+  if (restriction) reasons.push("Work restriction from Clinic: review the assignment without medical details.")
+  if (risk.day) reasons.push(`${percent}% × ${NORMAL_PAPARAN_MENIT} min = ${dailyCap} min.`)
   const intervals: IntervalPlan[] = JAM_SHIFT.map(hour => {
     const measured = kualitasBacaan(assignment.zonaKode, s.tanggal, hour, s.bacaan, [])
     const forecast = forecastAtPeriod(s.prakiraan, s.tanggal, hour)
     const isMeasured = measured.kualitas === "TERUKUR" || measured.kualitas === "REPLAY"
     const value = isMeasured ? measured.reading?.isbb ?? null : forecast ? estimateForecastWbgt(forecast.suhu, forecast.kelembapan) : null
-    if (risk.bandRed) return { jamMulai: hour, isbb: value, kualitas: isMeasured ? measured.kualitas : forecast ? "PRAKIRAAN_SAJA" : "TIDAK_TERSEDIA", barisNab: null, kerjaMaksMenit: 0, kerjaDirencanakan: 0, riskColour: "MERAH", catatan: "Peringatan Band: istirahat di tempat teduh, minum, dan periksa pekerja sebelum kembali bekerja." }
-    if (value === null || unknownPpe || requiresConfirmation) return { jamMulai: hour, isbb: value, kualitas: isMeasured ? measured.kualitas : forecast ? "PRAKIRAAN_SAJA" : "TIDAK_TERSEDIA", barisNab: null, kerjaMaksMenit: 0, kerjaDirencanakan: 0, riskColour: "DATA_KURANG", catatan: value === null ? "Data hilang: jangan diasumsikan aman." : unknownPpe ? "Koreksi APD belum tersedia." : "Konfirmasi riwayat adaptasi diperlukan." }
+    if (risk.bandRed) return { jamMulai: hour, isbb: value, kualitas: isMeasured ? measured.kualitas : forecast ? "PRAKIRAAN_SAJA" : "TIDAK_TERSEDIA", barisNab: null, kerjaMaksMenit: 0, kerjaDirencanakan: 0, riskColour: "MERAH", catatan: "Band warning: rest in the shade, drink, and check the worker before returning to work." }
+    if (value === null || unknownPpe || requiresConfirmation) return { jamMulai: hour, isbb: value, kualitas: isMeasured ? measured.kualitas : forecast ? "PRAKIRAAN_SAJA" : "TIDAK_TERSEDIA", barisNab: null, kerjaMaksMenit: 0, kerjaDirencanakan: 0, riskColour: "DATA_KURANG", catatan: value === null ? "Missing data: do not assume it is safe." : unknownPpe ? "PPE correction not available yet." : "Adaptation history confirmation required." }
     const corrected = value + correction
     const { row } = cariBaris(ATURAN_FIXTURE, task.beban, corrected)
     const red = stop || !row || (risk.points >= PAPER_RULES.redScore && corrected >= (reference ?? 0) - PAPER_RULES.redMargin) || (!!risk.day && risk.day <= 3 && corrected >= (reference ?? 0))
@@ -102,7 +102,7 @@ export function calculatePaperPlan(s: AppState, worker: Pekerja): Omit<Rencana, 
     const baseIndex = row ? ATURAN_FIXTURE.rows.indexOf(row) : -1
     const finalRow = baseIndex >= 0 ? ATURAN_FIXTURE.rows[baseIndex + offset] : undefined
     const minutes = stop ? 0 : finalRow?.kerjaMaksMenit ?? 0
-    return { jamMulai: hour, isbb: Math.round(corrected * 100) / 100, kualitas: isMeasured ? measured.kualitas : "PRAKIRAAN_SAJA", barisNab: minutes > 0 ? finalRow!.label : null, baseMinutes: row?.kerjaMaksMenit ?? 0, kerjaMaksMenit: minutes, kerjaDirencanakan: 0, riskColour: colour, drinkInterval: red ? 15 : yellow ? 20 : 30, catatan: `${isMeasured ? "Station/rekaman" : "Perkiraan BMKG · belum terkalibrasi"}; ISBB′ ${corrected.toFixed(1)} °C. ${row ? `Dasar ${row.label}; ${colour.toLowerCase()} turun ${offset} baris` : "Tidak ada baris NAB yang memenuhi"}. ${minutes} menit kerja/jam.` }
+    return { jamMulai: hour, isbb: Math.round(corrected * 100) / 100, kualitas: isMeasured ? measured.kualitas : "PRAKIRAAN_SAJA", barisNab: minutes > 0 ? finalRow!.label : null, baseMinutes: row?.kerjaMaksMenit ?? 0, kerjaMaksMenit: minutes, kerjaDirencanakan: 0, riskColour: colour, drinkInterval: red ? 15 : yellow ? 20 : 30, catatan: `${isMeasured ? "Station/recording" : "BMKG estimate · not calibrated"}; WBGT′ ${corrected.toFixed(1)} °C. ${row ? `Base ${row.label}; ${colour.toLowerCase()} down ${offset} ${offset === 1 ? "row" : "rows"}` : "No NAB row qualifies"}. ${minutes} min work/hour.` }
   })
   let remaining = dailyCap
   for (const interval of [...intervals].sort((a,b) => (a.isbb ?? Infinity) - (b.isbb ?? Infinity) || a.jamMulai - b.jamMulai)) {
@@ -115,10 +115,10 @@ export function calculatePaperPlan(s: AppState, worker: Pekerja): Omit<Rencana, 
   const missing = intervals.filter(row => row.riskColour === "DATA_KURANG")
   const qualityRank = { TERUKUR:0, REPLAY:1, PRAKIRAAN_SAJA:2, KEDALUWARSA:3, TIDAK_TERSEDIA:4 }
   const quality = intervals.map(row=>row.kualitas).sort((a,b)=>qualityRank[b]-qualityRank[a])[0]
-  if (missing.length) reasons.push(`Data belum lengkap pada ${missing.map(row=>rentangJam(row.jamMulai)).join(", ")}.`)
-  if (intervals.some(row=>row.kualitas === "PRAKIRAAN_SAJA")) reasons.push("ISBB dari prakiraan BMKG, bukan Station.")
-  reasons.push(`Skor P ${risk.points} · aturan ${PAPER_RULES.version} · jam sejuk diisi dahulu.`)
+  if (missing.length) reasons.push(`Data incomplete for ${missing.map(row=>rentangJam(row.jamMulai)).join(", ")}.`)
+  if (intervals.some(row=>row.kualitas === "PRAKIRAAN_SAJA")) reasons.push("WBGT from BMKG forecast, not Station.")
+  reasons.push(`P score ${risk.points} · rules ${PAPER_RULES.version} · cooler hours filled first.`)
   return { tanggal:s.tanggal, pekerjaKode:worker.kode, zonaKode:assignment.zonaKode, tugasKode:assignment.tugasKode, aturanVersi:PAPER_RULES.version, riskColour:colour, personalScore:risk.points, medicalDataAvailable:risk.medicalAvailable, peringatanBand:risk.band,
     status: colour === "DATA_KURANG" ? "TINJAU_HSE" : colour === "MERAH" ? "BATASI_ATAU_PINDAHKAN" : risk.day ? "ADAPTASI_DIPERLUKAN" : "RENCANA_TERSEDIA", kualitas:quality,
-    belumLayak:total === 0, batasHarianMenit:dailyCap, persenAdaptasi:percent, totalKerjaMenit:total, intervals, alasan:reasons, usulan:["Ikuti jadwal kerja–istirahat per jam."] }
+    belumLayak:total === 0, batasHarianMenit:dailyCap, persenAdaptasi:percent, totalKerjaMenit:total, intervals, alasan:reasons, usulan:["Follow the hourly work–rest schedule."] }
 }

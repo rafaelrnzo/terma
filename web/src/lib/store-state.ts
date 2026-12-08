@@ -71,6 +71,7 @@ export type Action =
   | { type: "KONFIRMASI"; pekerjaKode: string; profil: AcclProfile | "NORMAL"; hari: number }
   | { type: "INPUT_BACAAN"; zonaKode: string; jamMulai: number; isbb: number; idAlat: string; kalibrasi: string }
   | { type: "TERIMA_IOT"; events: IotEvent[] }
+  | { type: "SIAPKAN_OPERASIONAL" }
   | StationPlacementAction
   | ShiftAlertAction
   | { type: "HITUNG_RENCANA" }

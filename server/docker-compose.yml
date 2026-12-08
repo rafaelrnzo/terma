@@ -1,0 +1,64 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: terma
+      POSTGRES_USER: terma
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    # Sized for a 2 GB VPS.
+    command: postgres -c shared_buffers=256MB -c effective_cache_size=768MB -c max_connections=30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs only on first start (empty volume), in file-name order.
+      - ../db/schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ../db/002_telemetri.sql:/docker-entrypoint-initdb.d/002_telemetri.sql:ro
+    healthcheck:
+      test: pg_isready -U terma -d terma
+      interval: 5s
+      retries: 10
+    mem_limit: 700m
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    volumes:
+      - ./mosquitto:/mosquitto/config
+      - mqttdata:/mosquitto/data
+    mem_limit: 64m
+
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://terma:${POSTGRES_PASSWORD}@db/terma
+      MQTT_HOST: mosquitto
+      MQTT_PASSWORD: ${MQTT_PASSWORD:?set in .env}
+      INGEST_TOKEN: ${INGEST_TOKEN:?set in .env}
+      READ_TOKEN: ${READ_TOKEN:?set in .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    mem_limit: 256m
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      API_HOST: ${API_HOST:?set in .env}
+      MQTT_HOST: ${MQTT_HOST:?set in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    mem_limit: 128m
+
+volumes:
+  pgdata:
+  mqttdata:
+  caddydata:
+  caddyconfig:

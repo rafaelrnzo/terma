@@ -11,7 +11,7 @@ import type { PersonalDeviceEvent } from "./personal-telemetry"
 import type { Action, AppState } from "./store-state"
 
 const run = (s: AppState, ...a: Action[]) => a.reduce(reducer, s)
-const worker = (kode: string, kartuUid?: string): Action => ({ type: "SIMPAN_PEKERJA", input: { kode, nama: kode, reguKode: "COR", tanggalMulai: "2026-01-01", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standar", kartuUid } })
+const worker = (kode: string, kartuUid?: string): Action => ({ type: "SIMPAN_PEKERJA", input: { kode, nama: kode, reguKode: "COR", tanggalMulai: "2026-01-01", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standard", kartuUid } })
 const planOf = (s: AppState, code: string) => rencanaAktif(s).find(plan => plan.pekerjaKode === code)!
 
 /** Active shift today with W01 wearing BAND-01 since two hours ago, plans approved. */
@@ -40,7 +40,7 @@ describe("device warnings revise the work-rest plan", () => {
     expect(plan.riskColour).toBe("MERAH")
     expect(plan.version).toBe(2)
     expect(plan.disetujuiOleh).toBeUndefined()
-    expect(plan.alasan.join(" ")).toContain("estimasi suhu inti")
+    expect(plan.alasan.join(" ")).toContain("estimated core temperature")
   })
 
   it("treats heart rate held at 180 − age for five minutes as red, using the consented clinic age", () => {
@@ -84,7 +84,7 @@ describe("drink deficit carries over", () => {
       { type: "water_heartbeat", deviceId: "TWS-01", uptimeMs: 8 * 3_600_000, seq: 2, receivedAt: new Date(`${day1}T16:00:00+07:00`).toISOString() },
     ] })
     s = run(s, { type: "LOGIN", userId: "hse-ratna" }, { type: "BUAT_SHIFT", tanggal: day2, nama: "Shift 2", workerCodes: ["W01"] })
-    expect(planOf(s, "W01").alasan.join(" ")).toContain("Defisit minum shift sebelumnya 94% (+1)")
+    expect(planOf(s, "W01").alasan.join(" ")).toContain("Previous shift drinking deficit 94% (+1)")
   })
 })
 

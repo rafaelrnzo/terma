@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { ALERT_RESPONSES, shiftAlerts } from "@/lib/shift-alerts"
 import { useApp } from "@/lib/store"
 
-const LEVEL = { MERAH: { variant: "riskRed", label: "Merah" }, KUNING: { variant: "riskYellow", label: "Waspada" }, INFO: { variant: "kualitas", label: "Periksa" } } as const
+const LEVEL = { MERAH: { variant: "riskRed", label: "Red" }, KUNING: { variant: "riskYellow", label: "Caution" }, INFO: { variant: "kualitas", label: "Check" } } as const
 
 /** Live alerts for the foreman's crew (HSE sees all): Band, drink gaps and silent Bands, each handled with a recorded action. */
 export function AlertInbox() {
@@ -35,8 +35,8 @@ export function AlertInbox() {
 
   if (!user || !["MANDOR", "HSE", "ADMIN"].includes(user.role)) return null
   return <section className="summon-panel mb-6" aria-labelledby="alert-inbox-title">
-    <div className="panel-heading"><div><h2 id="alert-inbox-title" className="flex items-center gap-2"><BellRingingIcon aria-hidden />Peringatan {user.role === "MANDOR" ? "regu" : "lapangan"}</h2><p>{alerts.length ? `${alerts.length} perlu ditangani` : "Tidak ada peringatan aktif."}</p></div>
-      {permission === "default" && <Button variant="outline" size="sm" onClick={() => void Notification.requestPermission().then(setPermission)}>Aktifkan notifikasi</Button>}</div>
+    <div className="panel-heading"><div><h2 id="alert-inbox-title" className="flex items-center gap-2"><BellRingingIcon aria-hidden />{user.role === "MANDOR" ? "Crew" : "Field"} alerts</h2><p>{alerts.length ? `${alerts.length} to handle` : "No active alerts."}</p></div>
+      {permission === "default" && <Button variant="outline" size="sm" onClick={() => void Notification.requestPermission().then(setPermission)}>Enable notifications</Button>}</div>
     {alerts.length > 0 && <ul className="divide-y">{alerts.map(alert => <li key={alert.key} className="flex flex-wrap items-center justify-between gap-3 p-5">
       <div className="min-w-0"><p className="flex items-center gap-2 font-medium"><Badge variant={LEVEL[alert.level].variant}>{LEVEL[alert.level].label}</Badge>{alert.nama}</p><p className="mt-1 text-sm text-muted-foreground">{alert.pesan}</p></div>
       <div className="flex flex-wrap gap-2">{alert.responses.map(response => <Button key={response} size="sm" variant={alert.level === "MERAH" ? "default" : "outline"} onClick={() => dispatch({ type: "TANGANI_PERINGATAN", key: alert.key, pekerjaKode: alert.pekerjaKode, kind: alert.kind, tindakan: response })}>{ALERT_RESPONSES[response]}</Button>)}</div>

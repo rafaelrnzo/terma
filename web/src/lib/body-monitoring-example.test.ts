@@ -13,7 +13,7 @@ describe("filled body monitoring examples", () => {
     expect(saved.signals.every(signal => signal.tone === "unknown")).toBe(true)
     const example = exampleBodyMonitoring("CMP001", "2026-11-06", false)
     expect(example.signals).toHaveLength(5)
-    expect(example.signals.every(signal => signal.tone !== "unknown" && signal.source.startsWith("Ilustrasi"))).toBe(true)
+    expect(example.signals.every(signal => signal.tone !== "unknown" && signal.source.startsWith("Illustration"))).toBe(true)
     expect(JSON.stringify(state)).toBe(before)
     expect(bodyMonitoring(state, USERS[0], "CMP001", "2026-11-06", Date.parse("2026-11-06T13:40:00+07:00"))).toEqual(saved)
   })

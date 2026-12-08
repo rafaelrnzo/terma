@@ -35,7 +35,7 @@ function SidebarAccount() {
   return <div className="sidebar-account" data-tour="role">
     <div className="sidebar-account-identity"><span className="account-avatar" aria-hidden>{user.nama.slice(0, 1)}</span><span><strong>{user.nama}</strong><small>{LABEL_PERAN[user.role]}{crew ? ` · ${crew.nama}` : ""}</small></span></div>
     <ThemeToggle sidebar />
-    <Button variant="ghost" className="sidebar-logout-button" onClick={() => { void logout(); toast.success("Anda sudah keluar.") }}><SignOutIcon />Keluar</Button>
+    <Button variant="ghost" className="sidebar-logout-button" onClick={() => { void logout(); toast.success("You have signed out.") }}><SignOutIcon />Sign out</Button>
   </div>
 }
 
@@ -63,24 +63,24 @@ export function AppShell({ children }: { children: ReactNode }) {
   const group = navigationGroup(path)
   return (
     <div className="app-frame">
-      <a href="#konten-utama" className="skip-link no-print">Lewati navigasi ke konten utama</a>
-      <aside className="app-sidebar no-print" aria-label="Navigasi ruang kerja" data-tour="navigation">
-        <div className="sidebar-brand"><Wordmark /></div><div className="sidebar-site"><span className="site-avatar">K</span><span><strong>Lokasi konstruksi</strong><small>Lokasi 1 · Indonesia</small></span></div><Link href={shiftHref} className="sidebar-shift-link"><span>{shift ? `${shift.nama} · ${shift.tanggal}` : "Pilih shift"}</span><ArrowRightIcon size={15} aria-hidden /></Link><p className="nav-section-label">{user ? `${LABEL_PERAN[user.role]}${user.reguKode ? ` · ${REGU.find(crew => crew.kode === user.reguKode)?.nama}` : " · SELURUH LOKASI"}` : "RUANG KERJA"}</p>
+      <a href="#konten-utama" className="skip-link no-print">Skip navigation to main content</a>
+      <aside className="app-sidebar no-print" aria-label="Workspace navigation" data-tour="navigation">
+        <div className="sidebar-brand"><Wordmark /></div><div className="sidebar-site"><span className="site-avatar">K</span><span><strong>Construction site</strong><small>Site 1 · Indonesia</small></span></div><Link href={shiftHref} className="sidebar-shift-link"><span>{shift ? `${shift.nama} · ${shift.tanggal}` : "Select shift"}</span><ArrowRightIcon size={15} aria-hidden /></Link><p className="nav-section-label">{user ? `${LABEL_PERAN[user.role]}${user.reguKode ? ` · ${REGU.find(crew => crew.kode === user.reguKode)?.nama}` : " · ALL SITES"}` : "WORKSPACE"}</p>
         <Navigation />
-        <div className="sidebar-support"><Link href="/" className="nav-item gap-3"><ArrowUpRight className="size-4" aria-hidden />Tentang TERMA</Link><SidebarAccount /></div>
+        <div className="sidebar-support"><Link href="/" className="nav-item gap-3"><ArrowUpRight className="size-4" aria-hidden />About TERMA</Link><SidebarAccount /></div>
       </aside>
       <div className="app-workspace">
       <header className="app-header no-print" data-page-chrome>
         <div className="flex w-full min-w-0 items-center justify-between gap-4">
           <div className="lg:hidden"><Wordmark /></div>
-          <p className="workspace-breadcrumb hidden text-sm lg:flex"><span>{LOKASI}</span><span aria-hidden>/</span><span className="font-semibold text-foreground">{group?.label ?? "Ruang kerja"}</span></p>
+          <p className="workspace-breadcrumb hidden text-sm lg:flex"><span>{LOKASI}</span><span aria-hidden>/</span><span className="font-semibold text-foreground">{group?.label ?? "Workspace"}</span></p>
           <div className="flex min-w-0 items-center gap-2">
             <WorkspaceTools />
             <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-              <DialogTrigger asChild><Button variant="secondary" size="icon" aria-label="Buka navigasi" className="lg:hidden" data-tour="navigation-mobile"><Menu /></Button></DialogTrigger>
+              <DialogTrigger asChild><Button variant="secondary" size="icon" aria-label="Open navigation" className="lg:hidden" data-tour="navigation-mobile"><Menu /></Button></DialogTrigger>
               <DialogContent className="left-0 top-0 flex h-dvh max-h-dvh w-[calc(100%-2rem)] max-w-80 translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 p-0 sm:max-w-80 data-open:zoom-in-100 data-closed:zoom-out-100">
-                <DialogHeader className="shrink-0 border-b p-6 pr-16"><DialogTitle>TERMA</DialogTitle><DialogDescription>Ruang kerja paparan panas</DialogDescription></DialogHeader>
-                <Link href={shiftHref} onClick={() => setMenuOpen(false)} className="sidebar-shift-link sidebar-shift-link-mobile"><span>{shift ? `${shift.nama} · ${shift.tanggal}` : "Pilih shift"}</span><ArrowRightIcon size={15} aria-hidden /></Link>
+                <DialogHeader className="shrink-0 border-b p-6 pr-16"><DialogTitle>TERMA</DialogTitle><DialogDescription>Heat exposure workspace</DialogDescription></DialogHeader>
+                <Link href={shiftHref} onClick={() => setMenuOpen(false)} className="sidebar-shift-link sidebar-shift-link-mobile"><span>{shift ? `${shift.nama} · ${shift.tanggal}` : "Select shift"}</span><ArrowRightIcon size={15} aria-hidden /></Link>
                 <div className="mobile-sidebar-scroll"><Navigation mobile onNavigate={() => setMenuOpen(false)} /></div>
                 <div className="mobile-sidebar-footer"><SidebarAccount /></div>
               </DialogContent>
@@ -90,9 +90,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
       <main id="konten-utama" tabIndex={-1} className="app-main outline-none">
         {group && group.routes.length > 1 && <nav aria-label={group.label} className="no-print mb-6 flex flex-wrap gap-2 border-b pb-3 lg:hidden">{group.routes.filter(route=>!user || pageAllowedFor(user,route.href)).map(route => <Link key={route.href} href={route.href} aria-current={path === route.href ? "page" : undefined} className={cn("nav-item", path === route.href && "nav-item-active")}>{route.label}</Link>)}</nav>}
-        {syncError && <div role="alert" className="mb-6 rounded-md border border-destructive p-4 text-sm"><p>{syncError}</p><Button className="mt-3" variant="outline" onClick={retrySync}>Coba simpan lagi</Button></div>}
+        {syncError && <div role="alert" className="mb-6 rounded-md border border-destructive p-4 text-sm"><p>{syncError}</p><Button className="mt-3" variant="outline" onClick={retrySync}>Try saving again</Button></div>}
         {ready && <ShiftRouteContext />}
-        <div key={`${path}:${user?.id}`} className="page-enter">{ready ? user && !pageAllowedFor(user, path) ? <WorkflowEmpty title="Tidak punya akses" href={roleHomePath(user)} label="Kembali ke ruang kerja">Halaman ini tersedia untuk peran yang berwenang. Akun Anda tetap {user.nama} · {LABEL_PERAN[user.role]}.</WorkflowEmpty> : needsShift && !shift ? <WorkflowEmpty title="Buka shift terlebih dahulu" href="/ringkasan" label="Ke daftar shift">Pilih shift yang ingin dikerjakan.</WorkflowEmpty> : blockedExecution ? <WorkflowEmpty title="Terbitkan shift sebelum pelaksanaan" href={user?.role === "HSE" || user?.role === "ADMIN" ? "/rencana" : roleHomePath(user!)} label="Lihat rencana shift">Selesaikan persetujuan rencana, lalu terbitkan shift.</WorkflowEmpty> : <>{pendingExecution && <p role="status" className="mb-5 rounded-md border bg-secondary p-4 text-sm">Shift masih draft. Admin dapat meninjau halaman ini; pembagian instruksi dan pelaksanaan tersedia setelah rencana disetujui dan shift diterbitkan.</p>}{shift?.status === "CLOSED" && needsShift && <p role="status" className="mb-5 rounded-md border bg-secondary p-4 text-sm">Shift sudah ditutup. Catatan berikut hanya dapat dibaca.</p>}{children}</> : <RouteLoading />}</div>
+        <div key={`${path}:${user?.id}`} className="page-enter">{ready ? user && !pageAllowedFor(user, path) ? <WorkflowEmpty title="No access" href={roleHomePath(user)} label="Back to workspace">This page is available to authorised roles. You are still signed in as {user.nama} · {LABEL_PERAN[user.role]}.</WorkflowEmpty> : needsShift && !shift ? <WorkflowEmpty title="Open a shift first" href="/ringkasan" label="Go to shift list">Select the shift you want to work on.</WorkflowEmpty> : blockedExecution ? <WorkflowEmpty title="Publish the shift before execution" href={user?.role === "HSE" || user?.role === "ADMIN" ? "/rencana" : roleHomePath(user!)} label="View shift plans">Complete plan approval, then publish the shift.</WorkflowEmpty> : <>{pendingExecution && <p role="status" className="mb-5 rounded-md border bg-secondary p-4 text-sm">The shift is still a draft. Admins can review this page; sharing instructions and execution are available after plans are approved and the shift is published.</p>}{shift?.status === "CLOSED" && needsShift && <p role="status" className="mb-5 rounded-md border bg-secondary p-4 text-sm">The shift is closed. The records below are read-only.</p>}{children}</> : <RouteLoading />}</div>
       </main>
 
       </div>

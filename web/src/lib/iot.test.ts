@@ -11,7 +11,7 @@ import { stationWbgt, stullWetBulb, type IotEvent, type IotReading } from "./iot
 import type { Action, AppState } from "./store-state"
 
 const run = (s: AppState, ...a: Action[]) => a.reduce(reducer, s)
-const worker = (kode: string, kartuUid?: string): Action => ({ type: "SIMPAN_PEKERJA", input: { kode, nama: kode, reguKode: "COR", tanggalMulai: "2026-01-01", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standar", kartuUid } })
+const worker = (kode: string, kartuUid?: string): Action => ({ type: "SIMPAN_PEKERJA", input: { kode, nama: kode, reguKode: "COR", tanggalMulai: "2026-01-01", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standard", kartuUid } })
 function shift(date: string) {
   return run(emptyWorkspaceState(date), worker("W01", "A1:B2:C3:D4"), worker("W02"), { type: "BUAT_SHIFT", tanggal: date, nama: "Shift IoT", workerCodes: ["W01", "W02"] })
 }
@@ -30,7 +30,7 @@ describe("low-budget TERMA devices", () => {
     s = run(s, worker("W02"), { type: "UBAH_SHIFT", shiftId: date, nama: "Multi-worker", workerCodes: ["RAYA001", "W02"] })
     s = iot(s, event({ type: "water", deviceId: "TWS-01", uid: "AA:BB:CC:DD" }, `${date}T09:02:00+07:00`))
     expect(currentShift(s)?.personalTelemetry?.filter(row => row.type === "WATER_VISIT")).toHaveLength(2)
-    expect(s.notice?.pesan).toContain("belum terdaftar")
+    expect(s.notice?.pesan).toContain("is not registered")
   })
   it("keeps live Station readings outside work hours for the assigned worker zone", () => {
     const date = "2026-11-06"
@@ -41,8 +41,8 @@ describe("low-budget TERMA devices", () => {
     expect(readDemoState(JSON.stringify(s)).management?.latestStationEvents).toEqual([reading])
     const admin = USERS.find(user => user.role === "ADMIN")!
     const heat = bodyMonitoring(s, admin, "W01", date, Date.parse(`${date}T03:01:00+07:00`))!.signals.find(signal => signal.key === "heat")!
-    expect(heat.source).toContain("AKTUAL · TST-01 · GUDANG")
-    expect(heat.metrics?.[0]).toMatchObject({ label: "WBGT Station", value: "27,8" })
+    expect(heat.source).toContain("ACTUAL · TST-01 · GUDANG")
+    expect(heat.metrics?.[0]).toMatchObject({ label: "WBGT Station", value: "27.8" })
     const placements = s.management!.stationPlacements
     s.management!.stationPlacements = []
     expect(bodyMonitoring(s, admin, "W01", date, Date.parse(`${date}T03:01:00+07:00`))!.signals.find(signal => signal.key === "heat")!.source).not.toContain("AKTUAL")

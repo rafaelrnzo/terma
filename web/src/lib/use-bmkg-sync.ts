@@ -14,12 +14,12 @@ export function useBmkgSync(ready: boolean, dispatch: Dispatch<Action>) {
     dispatch({ type: "CUACA_MULAI" })
     try {
       const response = await fetch("/api/weather", { signal: controller.signal })
-      if (!response.ok) throw new Error("BMKG belum dapat dihubungi. Data sebelumnya tetap dipertahankan.")
+      if (!response.ok) throw new Error("BMKG cannot be reached. Previous data is kept.")
       const raw: unknown = await response.json()
       const data = parseBmkgForecast(raw)
       if (!controller.signal.aborted) dispatch({ type: "CUACA_DITERIMA", data })
     } catch (failure) {
-      if (!controller.signal.aborted) dispatch({ type: "CUACA_GAGAL", pesan: failure instanceof Error ? failure.message : "Cuaca BMKG belum dapat diperbarui." })
+      if (!controller.signal.aborted) dispatch({ type: "CUACA_GAGAL", pesan: failure instanceof Error ? failure.message : "BMKG weather could not be updated." })
     }
   }, [ready, dispatch])
   useEffect(() => {

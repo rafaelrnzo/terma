@@ -13,7 +13,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
 
 export function ThemeToggle({ sidebar = false }: { sidebar?: boolean }) {
   const { resolvedTheme, setTheme } = useTheme()
-  return <Button variant={sidebar ? "ghost" : "outline"} size={sidebar ? "default" : "icon"} className={sidebar ? "sidebar-theme-button" : undefined} aria-label="Ganti tema terang atau gelap" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
-    <Sun className="hidden dark:block" aria-hidden /><Moon className="dark:hidden" aria-hidden />{sidebar && <span>Tampilan {resolvedTheme === "dark" ? "terang" : "gelap"}</span>}
+  return <Button variant={sidebar ? "ghost" : "outline"} size={sidebar ? "default" : "icon"} className={sidebar ? "sidebar-theme-button" : undefined} aria-label="Toggle light or dark theme" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+    <Sun className="hidden dark:block" aria-hidden /><Moon className="dark:hidden" aria-hidden />{sidebar && <span>{resolvedTheme === "dark" ? "Light" : "Dark"} mode</span>}
   </Button>
 }

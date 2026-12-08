@@ -28,8 +28,8 @@ describe("camera and card attendance provenance", () => {
     expect(isCheckinMethod("FACE_RECOGNIZED" )).toBe(false)
   })
   it("gives actionable camera recovery for denied, absent and busy devices", () => {
-    expect(cameraErrorMessage(new DOMException("denied", "NotAllowedError"))).toContain("Izin kamera")
-    expect(cameraErrorMessage(new DOMException("missing", "NotFoundError"))).toContain("tidak ditemukan")
-    expect(cameraErrorMessage(new DOMException("busy", "NotReadableError"))).toContain("aplikasi lain")
+    expect(cameraErrorMessage(new DOMException("denied", "NotAllowedError"))).toContain("Camera permission")
+    expect(cameraErrorMessage(new DOMException("missing", "NotFoundError"))).toContain("not found")
+    expect(cameraErrorMessage(new DOMException("busy", "NotReadableError"))).toContain("another app")
   })
 })

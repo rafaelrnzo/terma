@@ -9,9 +9,9 @@ import { BroadcastIcon as RadioTower } from "@phosphor-icons/react/dist/csr/Broa
 import { PaperPlaneTiltIcon as Send } from "@phosphor-icons/react/dist/csr/PaperPlaneTilt"
 
 const steps = [
-  { title: "Bacaan zona", description: "Periksa sumber dan jam bacaan sebelum menyusun rencana.", label: "Kualitas bacaan", value: "REPLAY", detail: "Rekaman contoh dibedakan dari pengukuran langsung.", icon: RadioTower },
-  { title: "Rencana HSE", description: "Tinjau batas dan jadwal kerja-istirahat setiap pekerja.", label: "Tahap rencana", value: "TINJAU HSE", detail: "Rencana perlu diperiksa sebelum disetujui.", icon: ClipboardCheck },
-  { title: "Instruksi regu", description: "Mandor menerima instruksi dan melaporkan pelaksanaan.", label: "Tindak lanjut", value: "MENUNGGU CATATAN", detail: "Catatan pelaksanaan menjadi dasar verifikasi HSE.", icon: Send },
+  { title: "Zone readings", description: "Check reading sources and times before drafting the plan.", label: "Reading quality", value: "REPLAY", detail: "Sample recordings are kept separate from live measurements.", icon: RadioTower },
+  { title: "HSE plan", description: "Review each worker's limits and work-rest schedule.", label: "Plan stage", value: "HSE REVIEW", detail: "Plans must be checked before approval.", icon: ClipboardCheck },
+  { title: "Crew instructions", description: "The foreman receives instructions and reports on execution.", label: "Follow-up", value: "AWAITING NOTES", detail: "Execution notes form the basis for HSE verification.", icon: Send },
 ]
 
 export function LandingHeroFlow() {
@@ -50,16 +50,16 @@ export function LandingHeroFlow() {
   const select = (index: number) => { started.current = true; setPlaying(false); setActive(index) }
   const current = steps[active]
 
-  return <div ref={root} className="hero-flow" role="group" aria-label="Ilustrasi interaktif alur TERMA" data-playing={playing} data-step={active}>
-    <div className="hero-flow-steps" aria-label="Pilih tahap alur">{steps.map((step, index) => {
+  return <div ref={root} className="hero-flow" role="group" aria-label="Interactive illustration of the TERMA flow" data-playing={playing} data-step={active}>
+    <div className="hero-flow-steps" aria-label="Select a flow stage">{steps.map((step, index) => {
       const Icon = step.icon
       return <button key={step.title} type="button" aria-pressed={active === index} aria-controls="hero-flow-output" onClick={() => select(index)} className="hero-flow-step"><span className="hero-flow-node" aria-hidden>{active > index ? <Check size={15} /> : <Icon size={17} />}</span><span>{step.title}</span></button>
     })}</div>
     <div className="hero-flow-output" id="hero-flow-output">
-      <div className="hero-flow-output-top"><span>Contoh alur kerja</span><span>{active + 1} / {steps.length}</span></div>
+      <div className="hero-flow-output-top"><span>Sample workflow</span><span>{active + 1} / {steps.length}</span></div>
       <div className="hero-flow-output-body" key={active}><div><p>{current.label}</p><strong>{current.value}</strong><span>{current.detail}</span></div><div className="hero-flow-mini" aria-hidden><i /><i /><i /></div></div>
       <p className="hero-flow-description">{current.description}</p>
     </div>
-    <div className="hero-flow-controls"><span>Alur koordinasi keselamatan kerja</span>{ready && !reduced && <button type="button" onClick={() => { started.current = true; if (playing) setPlaying(false); else { setActive(0); setPlaying(true) } }}>{playing ? <><Pause size={14} aria-hidden />Jeda</> : <><Play size={14} aria-hidden />Putar ulang</>}</button>}</div>
+    <div className="hero-flow-controls"><span>Work safety coordination flow</span>{ready && !reduced && <button type="button" onClick={() => { started.current = true; if (playing) setPlaying(false); else { setActive(0); setPlaying(true) } }}>{playing ? <><Pause size={14} aria-hidden />Pause</> : <><Play size={14} aria-hidden />Replay</>}</button>}</div>
   </div>
 }

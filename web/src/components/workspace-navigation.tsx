@@ -58,7 +58,7 @@ export function Navigation({ mobile, onNavigate }: { mobile?: boolean; onNavigat
     observer.observe(root)
     return () => { observer.disconnect(); cancelAnimationFrame(frame) }
   }, [path, user?.id])
-  return <nav ref={nav} aria-label="Modul aplikasi" className={cn("workspace-navigation", mobile && "p-4")}>
+  return <nav ref={nav} aria-label="App modules" className={cn("workspace-navigation", mobile && "p-4")}>
     <span ref={indicator} className="nav-indicator" aria-hidden />
     {navigationFor(user).map((item) => {
       const routes = item.routes.filter(route => !user || pageAllowedFor(user, route.href))

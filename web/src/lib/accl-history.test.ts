@@ -4,7 +4,7 @@ import { emptyWorkspaceState, reducer } from "./store"
 
 function prepared() {
   let state = emptyWorkspaceState("2026-11-05")
-  state = reducer(state, { type: "SIMPAN_PEKERJA", input: { kode: "W01", nama: "Adi", reguKode: "COR", tanggalMulai: "2026-11-05", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standar" } })
+  state = reducer(state, { type: "SIMPAN_PEKERJA", input: { kode: "W01", nama: "Adi", reguKode: "COR", tanggalMulai: "2026-11-05", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standard" } })
   state = reducer(state, { type: "BUAT_SHIFT", tanggal: "2026-11-05", nama: "Hari pertama", workerCodes: ["W01"] })
   return reducer(state, { type: "KONFIRMASI", pekerjaKode: "W01", profil: "PEKERJA_BARU", hari: 1 })
 }

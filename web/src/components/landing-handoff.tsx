@@ -7,9 +7,9 @@ import { ArrowCounterClockwiseIcon as RotateCcw } from "@phosphor-icons/react/di
 import { Button } from "@/components/ui/button"
 
 const steps = [
-  { title: "HSE menyiapkan rencana", description: "Tinjau data panas dan kebutuhan tiap pekerja.", document: "Rencana kerja-istirahat", detail: "Batas paparan dan jadwal diperiksa sebelum disetujui.", owner: "Petugas HSE", output: "Rencana ditinjau" },
-  { title: "Mandor melaksanakan", description: "Terima instruksi, lalu catat durasi kerja aktual.", document: "Catatan pelaksanaan", detail: "Mandor mencatat tindakan dan durasi aktual untuk regunya.", owner: "Mandor regu", output: "Pelaksanaan dicatat" },
-  { title: "HSE memverifikasi", description: "Periksa laporan sebelum menutup tindakan.", document: "Hasil verifikasi shift", detail: "Laporan diperiksa HSE dan hasilnya masuk ke rekap shift.", owner: "Petugas HSE", output: "Laporan diperiksa" },
+  { title: "HSE prepares the plan", description: "Review heat data and each worker's needs.", document: "Work-rest plan", detail: "Exposure limits and schedule are checked before approval.", owner: "HSE officer", output: "Plan reviewed" },
+  { title: "Foreman carries it out", description: "Receive instructions, then record actual work duration.", document: "Execution record", detail: "The foreman records actions and actual duration for the crew.", owner: "Crew foreman", output: "Execution recorded" },
+  { title: "HSE verifies", description: "Check the report before closing the action.", document: "Shift verification result", detail: "HSE checks the report and the result goes into the shift summary.", owner: "HSE officer", output: "Report checked" },
 ]
 
 export function LandingHandoff() {
@@ -62,9 +62,9 @@ export function LandingHandoff() {
   }
   const current = steps[active]
 
-  return <aside ref={root} className="intro-handoff handoff-demo" aria-label="Contoh alur koordinasi" data-playing={playing}>
-    <div className="handoff-heading"><h2 className="font-heading text-2xl font-medium">Satu rencana,<br />sampai selesai di lapangan.</h2><span className="handoff-counter" aria-hidden>{active + 1}<span> / 3</span></span></div>
-    <p className="mt-3 text-sm text-muted-foreground">Alur koordinasi tim. Pilih tahap untuk menjelajah.</p>
+  return <aside ref={root} className="intro-handoff handoff-demo" aria-label="Example coordination flow" data-playing={playing}>
+    <div className="handoff-heading"><h2 className="font-heading text-2xl font-medium">One plan,<br />through to completion in the field.</h2><span className="handoff-counter" aria-hidden>{active + 1}<span> / 3</span></span></div>
+    <p className="mt-3 text-sm text-muted-foreground">Team coordination flow. Select a step to explore.</p>
     <ol className="handoff-list">{steps.map((step, index) => <li key={step.title} data-passed={index < active}>
       <button type="button" className="handoff-step" aria-pressed={active === index} aria-controls="handoff-output" onClick={() => select(index)}>
         <span className="handoff-node" aria-hidden>{index + 1}</span><span><span className="block font-medium">{step.title}</span><span className="mt-1 block text-sm text-muted-foreground">{step.description}</span></span>
@@ -77,12 +77,12 @@ export function LandingHandoff() {
         <div className="handoff-receipt-footer"><span>{current.owner}</span><span className="handoff-output-label">{current.output}</span></div>
       </div>
     </div>
-    <div className="handoff-controls"><p className="text-xs leading-relaxed text-muted-foreground">Ilustrasi saja.<br />Jelajahi setiap tahap.</p>
+    <div className="handoff-controls"><p className="text-xs leading-relaxed text-muted-foreground">Illustration only.<br />Explore each step.</p>
       {ready && !reduced ? <Button variant="ghost" size="sm" onClick={() => {
         autoStarted.current = true
         if (playing) setPlaying(false)
         else { setActive(0); setPlaying(true) }
-      }}>{playing ? <><Pause aria-hidden />Jeda animasi</> : active === 2 ? <><RotateCcw aria-hidden />Ulangi alur</> : <><Play aria-hidden />Putar alur</>}</Button> : <span className="text-xs text-muted-foreground">3 tahap koordinasi</span>}
+      }}>{playing ? <><Pause aria-hidden />Pause animation</> : active === 2 ? <><RotateCcw aria-hidden />Replay flow</> : <><Play aria-hidden />Play flow</>}</Button> : <span className="text-xs text-muted-foreground">3 coordination steps</span>}
     </div>
   </aside>
 }

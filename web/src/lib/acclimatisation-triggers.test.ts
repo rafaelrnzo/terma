@@ -11,7 +11,7 @@ const reading = (tanggal: string, zonaKode: string, isbb: number): PengukuranWBG
 
 /** Today's shift with W01 in `zone`, plus three earlier shifts (W01 in GUDANG) carrying the given readings. */
 function withHistory(zone: string, past: (date: string) => PengukuranWBGT[]) {
-  let s = run(emptyWorkspaceState(today), { type: "SIMPAN_PEKERJA", input: { kode: "W01", nama: "W01", reguKode: "COR", tanggalMulai: "2026-01-01", tugasKode: "PEMERIKSAAN", zonaKode: zone, apd: "Standar" } }, { type: "BUAT_SHIFT", tanggal: today, nama: "Hari ini", workerCodes: ["W01"] })
+  let s = run(emptyWorkspaceState(today), { type: "SIMPAN_PEKERJA", input: { kode: "W01", nama: "W01", reguKode: "COR", tanggalMulai: "2026-01-01", tugasKode: "PEMERIKSAAN", zonaKode: zone, apd: "Standard" } }, { type: "BUAT_SHIFT", tanggal: today, nama: "Hari ini", workerCodes: ["W01"] })
   const m = managementOf(s)
   const base = m.shifts[0]
   const earlier = ["2026-11-07", "2026-11-08", "2026-11-09"].map(tanggal => ({ ...base, id: tanggal, tanggal, status: "CLOSED" as const, workspace: { ...base.workspace, bacaan: past(tanggal), penugasan: base.workspace.penugasan.map(row => ({ ...row, zonaKode: "GUDANG" })) } }))
@@ -28,7 +28,7 @@ describe("acclimatisation re-triggers", () => {
     expect(heatWave(s, 30.5)).toEqual({ delta: 2.5, firstDay: true })
     s = reducer(s, { type: "INPUT_BACAAN", zonaKode: "GUDANG", jamMulai: 9, isbb: 30.5, idAlat: "QUEST", kalibrasi: "C-1" })
     expect(plan(s).batasHarianMenit).toBe(240)
-    expect(plan(s).alasan.join(" ")).toContain("Gelombang panas hari pertama")
+    expect(plan(s).alasan.join(" ")).toContain("Heatwave day one")
   })
 
   it("asks HSE to restart acclimatisation after a move to a zone at least 2 °C hotter", () => {
@@ -36,13 +36,13 @@ describe("acclimatisation re-triggers", () => {
     expect(hotterZoneMove(s, "W01", "COR_B")).toEqual({ from: "GUDANG", delta: 2.5 })
     expect(hotterZoneMove(s, "W01", "GUDANG")).toBeNull()
     s = reducer(s, { type: "INPUT_BACAAN", zonaKode: "COR_B", jamMulai: 9, isbb: 27, idAlat: "QUEST", kalibrasi: "C-1" })
-    expect(plan(s).alasan.join(" ")).toContain("Pindah dari GUDANG")
+    expect(plan(s).alasan.join(" ")).toContain("Moved from GUDANG")
     expect(plan(s).totalKerjaMenit).toBe(0) // waits for HSE confirmation
   })
 
   it("keeps acclimatisation points after day 7 until three green shifts, up to day 14", () => {
     let s = withHistory("GUDANG", date => [reading(date, "GUDANG", 26)])
     s = run(s, { type: "KONFIRMASI", pekerjaKode: "W01", profil: "PEKERJA_BARU", hari: 9 })
-    expect(plan(s).alasan.join(" ")).toContain("Perpanjangan aklimatisasi hari 9")
+    expect(plan(s).alasan.join(" ")).toContain("Acclimatisation extended, day 9")
   })
 })

@@ -11,6 +11,6 @@ export async function GET() {
     parseBmkgForecast(raw)
     return NextResponse.json(raw, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=1800" } })
   } catch {
-    return NextResponse.json({ error: "Prakiraan BMKG belum dapat diperbarui. Coba lagi beberapa saat." }, { status: 502, headers: { "Cache-Control": "no-store" } })
+    return NextResponse.json({ error: "The BMKG forecast could not be refreshed. Try again shortly." }, { status: 502, headers: { "Cache-Control": "no-store" } })
   }
 }

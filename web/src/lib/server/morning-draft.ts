@@ -18,19 +18,19 @@ function jakartaNow(now = Date.now()) {
 /** The draft step itself; returns what it did. Exported for tests. */
 export async function prepareMorningDraft(date: string, fetchForecast: () => Promise<unknown> = () => fetch(BMKG_URL, { signal: AbortSignal.timeout(12000) }).then(response => response.json())) {
   const system = USERS.find(user => user.id === SYSTEM_USER_ID)
-  if (!system) throw new Error("Akun sistem TERMA tidak terdaftar di config")
+  if (!system) throw new Error("TERMA system account is not registered in config")
   const done: string[] = []
   try {
     applyAction(system, { type: "CUACA_DITERIMA", data: parseBmkgForecast(await fetchForecast()) })
-    done.push("prakiraan BMKG diperbarui")
-  } catch { done.push("prakiraan BMKG belum tersedia; rencana memakai data yang ada") }
+    done.push("BMKG forecast updated")
+  } catch { done.push("BMKG forecast not available yet; plans use existing data") }
   const shifts = managementOf(workspace().state).shifts
   if (!shifts.some(shift => shift.tanggal === date)) {
     const previous = shifts.filter(shift => shift.tanggal < date).toSorted((a, b) => b.tanggal.localeCompare(a.tanggal))[0]
     const workerCodes = previous?.workspace.pekerja.map(worker => worker.kode) ?? []
     if (workerCodes.length) {
-      applyAction(system, { type: "BUAT_SHIFT", tanggal: date, nama: "Shift pagi", workerCodes })
-      done.push(`draf shift ${date} dibuat dari peserta ${previous.nama}`)
+      applyAction(system, { type: "BUAT_SHIFT", tanggal: date, nama: "Morning shift", workerCodes })
+      done.push(`shift draft ${date} created from participants of ${previous.nama}`)
     }
   }
   return done

@@ -8,7 +8,7 @@ export function workspaceSnapshot(s: AppState): ShiftWorkspace {
 export function managementOf(s: AppState): ManagementState {
   if (s.management) return s.management
   const hasShift = s.rencana.length > 0 || s.bacaan.length > 0 || s.tindakan.length > 0
-  const shifts: ShiftRecord[] = hasShift ? [{ id: s.tanggal, tanggal: s.tanggal, nama: `Shift contoh ${s.tanggal}`, status: "ACTIVE", dibuatOleh: "Data sebelumnya", dibuatPada: s.demo ? `${s.demo.tanggal}T00:00:00` : new Date().toISOString(), contoh: true, workspace: workspaceSnapshot(s) }] : []
+  const shifts: ShiftRecord[] = hasShift ? [{ id: s.tanggal, tanggal: s.tanggal, nama: `Sample shift ${s.tanggal}`, status: "ACTIVE", dibuatOleh: "Previous data", dibuatPada: s.demo ? `${s.demo.tanggal}T00:00:00` : new Date().toISOString(), contoh: true, workspace: workspaceSnapshot(s) }] : []
   return { workers: s.pekerja, assignments: s.penugasan, shifts, activeId: hasShift ? s.tanggal : null }
 }
 
@@ -17,7 +17,7 @@ export function ensureManagement(s: AppState): AppState {
   const shifts = management.shifts.map(shift => {
     if (shift.readiness || shift.status !== "DRAFT" || shift.workspace.rencana.some(plan => plan.disetujuiOleh) || shift.workspace.tindakan.length) return shift
     // Older drafts inferred attendance from selection; retain actual attendance and history.
-    const kehadiran = shift.workspace.kehadiran.filter(row => row.tanggal !== shift.tanggal || row.source !== "Peserta dipilih saat membuat shift")
+    const kehadiran = shift.workspace.kehadiran.filter(row => row.tanggal !== shift.tanggal || row.source !== "Participants selected when creating shift")
     const baselines = (management.healthBaselines ?? []).filter(row => shift.workspace.pekerja.some(worker => worker.kode === row.pekerjaKode)).map(row => ({ ...row }))
     return { ...shift, workspace: { ...shift.workspace, kehadiran }, readiness: { checkins: [], reviews: [], baselines } }
   })
@@ -53,7 +53,7 @@ export function mutableShiftAction(a: Action) {
 export function shiftLabel(status: ShiftRecord["status"]) {
   switch (status) {
     case "DRAFT": return "Draft"
-    case "ACTIVE": return "Berjalan"
-    case "CLOSED": return "Selesai"
+    case "ACTIVE": return "Running"
+    case "CLOSED": return "Closed"
   }
 }

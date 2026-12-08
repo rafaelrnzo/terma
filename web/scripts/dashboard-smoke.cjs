@@ -27,7 +27,7 @@ const out = path.resolve(__dirname, '../../.impeccable/review/dashboard');
       for (const button of await page.locator('.scheme-zone').all()) {
         await button.click();
         assert.equal(await button.getAttribute('aria-pressed'), 'true');
-        const name = (await button.getAttribute('aria-label')).replace('Pilih ', '');
+        const name = (await button.getAttribute('aria-label')).replace('Select ', '');
         assert.match(await page.locator('.zone-readout').innerText(), new RegExp(name.replace(/[()]/g, '\\$&')));
       }
       await page.getByRole('button', { name: '12.00', exact: true }).click();
@@ -69,7 +69,7 @@ const out = path.resolve(__dirname, '../../.impeccable/review/dashboard');
     }
     // Date/role changes keep the map data honest, including missing readings.
     await page.locator('#tanggal').fill('2026-11-04');
-    await page.getByRole('button', { name: /Pilih Zona Cor B/ }).click();
+    await page.getByRole('button', { name: /Select Zone Cor B/ }).click();
     assert.match(await page.locator('.zone-readout').innerText(), /Belum diukur/);
     await page.getByRole('button', { name: /Profil panas & riwayat/ }).click();
     assert.match(await page.locator('main').innerText(), /Belum ada bacaan WBGT/);

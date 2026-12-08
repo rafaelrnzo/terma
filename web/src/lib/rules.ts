@@ -41,7 +41,7 @@ const QUALITY_RANK: Record<DataQuality, number> = {
 
 export const jam = (h: number) => `${String(h).padStart(2, "0")}.00`
 export const rentangJam = (h: number) => `${jam(h)}–${jam(h + 1)}`
-const fmt = (n: number) => n.toFixed(1).replace(".", ",")
+const fmt = (n: number) => n.toFixed(1)
 
 /** NIOSH schedule (PRD F-ACCL-02). Day is 1-based and only advances on confirmed exposure. */
 export function persenAdaptasi(profil: AcclProfile | "NORMAL", hari: number): number {
@@ -100,7 +100,7 @@ export function deteksiKandidat(
       hariTanpaHadir: 0,
       catatanKehadiran: catatan7,
       saranProfil: "PEKERJA_BARU",
-      keterangan: `Mulai penugasan ${p.tanggalMulai}, belum ada riwayat hadir. Tanggal mulai saja tidak membuktikan adaptasi.`,
+      keterangan: `Assignment started ${p.tanggalMulai}, no attendance history yet. A start date alone does not prove acclimatization.`,
     }
   if (hariTanpaHadir >= absenceThreshold)
     return {
@@ -109,7 +109,7 @@ export function deteksiKandidat(
       hariTanpaHadir,
       catatanKehadiran: catatan7,
       saranProfil: "BERPENGALAMAN_KEMBALI",
-      keterangan: `${hariTanpaHadir} hari berturut-turut tidak hadir (cuti/sakit). Perlu konfirmasi profil; tidak otomatis normal.`,
+      keterangan: `Absent ${hariTanpaHadir} consecutive days (leave/sick). Profile needs confirmation; not automatically normal.`,
     }
   if (catatan7 < 7)
     return {
@@ -118,7 +118,7 @@ export function deteksiKandidat(
       hariTanpaHadir,
       catatanKehadiran: catatan7,
       saranProfil: "NORMAL",
-      keterangan: `Hanya ${catatan7} dari 7 hari terakhir punya catatan kehadiran. Riwayat tidak lengkap.`,
+      keterangan: `Only ${catatan7} of the last 7 days have an attendance record. Incomplete history.`,
     }
   return {
     pekerjaKode: p.kode,
@@ -126,7 +126,7 @@ export function deteksiKandidat(
     hariTanpaHadir,
     catatanKehadiran: catatan7,
     saranProfil: "NORMAL",
-    keterangan: "Hadir 7 hari terakhir; tidak ada pemicu adaptasi.",
+    keterangan: "Present for the last 7 days; no acclimatization trigger.",
   }
 }
 
@@ -214,12 +214,12 @@ export function hitungRencana(input: InputRencana): HasilRencana {
     persen = persenAdaptasi(konfirmasi.profil, konfirmasi.hariAdaptasi)
     if (persen < 100) {
       statuses.add("ADAPTASI_DIPERLUKAN")
-      const label = konfirmasi.profil === "PEKERJA_BARU" ? "pekerja baru" : "berpengalaman kembali"
+      const label = konfirmasi.profil === "PEKERJA_BARU" ? "new worker" : "returning experienced worker"
       alasan.push(
-        `Profil ${label}, hari adaptasi ke-${konfirmasi.hariAdaptasi} (dikonfirmasi ${konfirmasi.dikonfirmasiOleh}): maks ${persen}% × ${NORMAL_PAPARAN_MENIT} menit = ${Math.round((persen / 100) * NORMAL_PAPARAN_MENIT)} menit paparan hari ini (NIOSH).`,
+        `Profile: ${label}, acclimatization day ${konfirmasi.hariAdaptasi} (confirmed by ${konfirmasi.dikonfirmasiOleh}): max ${persen}% × ${NORMAL_PAPARAN_MENIT} min = ${Math.round((persen / 100) * NORMAL_PAPARAN_MENIT)} min exposure today (NIOSH).`,
       )
     } else if (kandidat.pemicu) {
-      alasan.push(`Riwayat paparan ditinjau dan dikonfirmasi ${konfirmasi.dikonfirmasiOleh}: profil normal.`)
+      alasan.push(`Exposure history reviewed and confirmed by ${konfirmasi.dikonfirmasiOleh}: normal profile.`)
     }
   } else if (kandidat.pemicu) {
     statuses.add("TINJAU_HSE")
@@ -227,8 +227,8 @@ export function hitungRencana(input: InputRencana): HasilRencana {
     persen = 0
     alasan.push(
       kandidat.pemicu === "RIWAYAT_TIDAK_LENGKAP"
-        ? `${kandidat.keterangan} Riwayat tidak lengkap menghasilkan TINJAU HSE.`
-        : `Kandidat adaptasi: ${kandidat.keterangan} Profil dan riwayat paparan belum dikonfirmasi HSE.`,
+        ? `${kandidat.keterangan} Incomplete history results in HSE REVIEW.`
+        : `Acclimatization candidate: ${kandidat.keterangan} Profile and exposure history not yet confirmed by HSE.`,
     )
   }
 
@@ -237,7 +237,7 @@ export function hitungRencana(input: InputRencana): HasilRencana {
     statuses.add("TINJAU_HSE")
     blokPaparan = true
     alasan.push(
-      `APD "${penugasan.apd}" tidak didukung aturan ${aturan.versi}. Koreksi APD hanya dari acuan yang disetujui; tidak ditambah skor arbitrer.`,
+      `PPE "${penugasan.apd}" is not supported by rule ${aturan.versi}. PPE corrections come only from approved references; no arbitrary score is added.`,
     )
   }
 
@@ -260,10 +260,10 @@ export function hitungRencana(input: InputRencana): HasilRencana {
         kerjaDirencanakan: 0,
         catatan:
           kualitas === "KEDALUWARSA"
-            ? `Bacaan diambil ${reading ? usiaBacaanMenit(reading) : "?"} menit sebelum interval (ambang ${AMBANG_USIA_BACAAN_MENIT}). Perlu pengukuran baru.`
+            ? `Reading taken ${reading ? usiaBacaanMenit(reading) : "?"} min before the interval (threshold ${AMBANG_USIA_BACAAN_MENIT}). New measurement needed.`
             : kualitas === "PRAKIRAAN_SAJA"
-              ? "Hanya prakiraan BMKG (3 jam). Bukan pengukuran lokasi; perlu pengukuran."
-              : "Tidak ada data. Perlu pengukuran.",
+              ? "BMKG forecast only (3-hourly). Not an on-site measurement; measurement needed."
+              : "No data. Measurement needed.",
       }
     }
     const isbb = reading!.isbb
@@ -279,7 +279,7 @@ export function hitungRencana(input: InputRencana): HasilRencana {
         barisNab: null,
         kerjaMaksMenit: 0,
         kerjaDirencanakan: 0,
-        catatan: `ISBB ${fmt(isbb)}°C melewati NAB tertinggi (0–25%) ${nabMaks !== undefined ? fmt(nabMaks) + "°C" : "Belum tersedia"} untuk beban ${tugas.beban.toLowerCase()}: tidak ada alokasi.`,
+        catatan: `WBGT ${fmt(isbb)}°C exceeds the highest NAB (0–25%) ${nabMaks !== undefined ? fmt(nabMaks) + "°C" : "Not yet available"} for ${tugas.beban.toLowerCase()} workload: no allocation.`,
       }
     }
     return {
@@ -289,7 +289,7 @@ export function hitungRencana(input: InputRencana): HasilRencana {
       barisNab: row.label,
       kerjaMaksMenit: row.kerjaMaksMenit,
       kerjaDirencanakan: 0,
-      catatan: `NAB ${fmt(row.nab[tugas.beban]!)}°C ≥ ISBB ${fmt(isbb)}°C → baris ${row.label}, kerja maks ${row.kerjaMaksMenit} menit/jam.`,
+      catatan: `NAB ${fmt(row.nab[tugas.beban]!)}°C ≥ WBGT ${fmt(isbb)}°C → row ${row.label}, max work ${row.kerjaMaksMenit} min/hour.`,
     }
   })
 
@@ -304,21 +304,21 @@ export function hitungRencana(input: InputRencana): HasilRencana {
 
   if (kosongDicatat.size > 0)
     alasan.push(
-      `Sel NAB kosong untuk beban ${tugas.beban.toLowerCase()} pada baris ${[...kosongDicatat].join(", ")}: kombinasi tidak didukung (bukan nol), baris itu dilewati.`,
+      `Empty NAB cell for ${tugas.beban.toLowerCase()} workload in row ${[...kosongDicatat].join(", ")}: unsupported combination (not zero), row skipped.`,
     )
 
   if (tanpaUkur.length > 0) {
     statuses.add("TINJAU_HSE")
     alasan.push(
-      `Jam ${tanpaUkur.map(rentangJam).join(", ")}: tidak ada bacaan WBGT yang valid di ${namaZona(penugasan.zonaKode)}. Tidak ada status siap dari prakiraan atau bacaan kedaluwarsa.`,
+      `Hours ${tanpaUkur.map(rentangJam).join(", ")}: no valid WBGT reading in ${namaZona(penugasan.zonaKode)}. No ready status from forecasts or expired readings.`,
     )
-    usulan.push(`Lakukan pengukuran WBGT di ${namaZona(penugasan.zonaKode)} sebelum menugaskan paparan panas.`)
+    usulan.push(`Take a WBGT measurement in ${namaZona(penugasan.zonaKode)} before assigning heat exposure.`)
   }
 
   if (blokir.length > 0) {
     statuses.add("BATASI_ATAU_PINDAHKAN")
     alasan.push(
-      `Jam ${blokir.map(rentangJam).join(", ")}: tidak ada alokasi ${tugas.nama.toLowerCase()} (beban ${tugas.beban.toLowerCase()}) yang memenuhi ${aturan.versi}.`,
+      `Hours ${blokir.map(rentangJam).join(", ")}: no ${tugas.nama.toLowerCase()} allocation (${tugas.beban.toLowerCase()} workload) meets ${aturan.versi}.`,
     )
     for (const h of blokir) {
       const alternatif = ZONA.filter((z) => z.kode !== penugasan.zonaKode)
@@ -326,22 +326,22 @@ export function hitungRencana(input: InputRencana): HasilRencana {
           const { kualitas, reading } = kualitasBacaan(z.kode, tanggal, h, bacaan, prakiraan)
           if (!reading || (kualitas !== "TERUKUR" && kualitas !== "REPLAY")) return null
           const { row } = cariBaris(aturan, tugas.beban, reading.isbb)
-          return row ? `${z.nama} (ISBB ${fmt(reading.isbb)}°C, baris ${row.label})` : null
+          return row ? `${z.nama} (WBGT ${fmt(reading.isbb)}°C, row ${row.label})` : null
         })
         .filter(Boolean)
-      if (alternatif.length > 0) usulan.push(`${rentangJam(h)}: pindahkan ke ${alternatif.join(" / ")} setelah ditinjau HSE.`)
+      if (alternatif.length > 0) usulan.push(`${rentangJam(h)}: move to ${alternatif.join(" / ")} after HSE review.`)
     }
-    usulan.push("Atau pindahkan waktu ke slot yang memenuhi batas, atau pilih tugas lain yang telah dinilai.")
+    usulan.push("Or move the work to a slot within limits, or choose another assessed task.")
   }
 
   if (batasHarian > 0 && batasHarian < NORMAL_PAPARAN_MENIT)
     alasan.push(
-      `Batas harian ${batasHarian} menit dan batas interval NAB diperiksa bersamaan. Persentase adaptasi tidak dikalikan dengan persentase baris NAB. Rencana: ${total} menit.`,
+      `Daily limit of ${batasHarian} min and NAB interval limits are checked together. The acclimatization percentage is not multiplied by the NAB row percentage. Plan: ${total} min.`,
     )
   if (total < NORMAL_PAPARAN_MENIT)
-    alasan.push("Sisa shift berisi istirahat atau tugas lain yang kondisi panasnya telah dinilai; tidak dianggap otomatis aman.")
+    alasan.push("The rest of the shift is rest or other tasks whose heat conditions have been assessed; not assumed safe automatically.")
 
-  if (alasan.length === 0) alasan.push(`Semua interval memenuhi ${aturan.versi} dengan bacaan yang valid.`)
+  if (alasan.length === 0) alasan.push(`All intervals meet ${aturan.versi} with valid readings.`)
 
   const status = [...statuses].sort((a, b) => STATUS_RANK[b] - STATUS_RANK[a])[0] ?? "RENCANA_TERSEDIA"
   const kualitas = intervals.map((i) => i.kualitas).sort((a, b) => QUALITY_RANK[b] - QUALITY_RANK[a])[0]

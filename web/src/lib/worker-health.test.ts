@@ -15,7 +15,7 @@ const workers = [
   { kode: "W02", nama: "Bima", reguKode: "BEK", tanggalMulai: date, source: "Manual", origin: "MANUAL" as const },
 ]
 const baseline: HealthBaseline = { pekerjaKode: "W01", tanggalPemeriksaan: "2026-10-01", berlakuSampai: date, status: "DENGAN_PEMBATASAN", pembatasan: "Pembatasan dari pemeriksa", sumber: "MCU-001", dicatatOleh: "HSE", dicatatPada: `${date}T06:00:00Z` }
-const checkin: WorkerCheckin = { pekerjaKode: "W01", kondisi: "ADA_KELUHAN", keluhan: ["Pusing"], waktu: `${date}T00:00:00Z` }
+const checkin: WorkerCheckin = { pekerjaKode: "W01", kondisi: "ADA_KELUHAN", keluhan: ["Dizziness"], waktu: `${date}T00:00:00Z` }
 const review: ReadinessReview = { pekerjaKode: "W01", hasil: "LANJUT_TINJAU_RENCANA", catatan: "Arahan kerja dicatat HSE", oleh: "HSE", waktu: `${date}T01:00:00Z` }
 function fixture(): ManagementState {
   const shift: ShiftRecord = { id: date, nama: "Shift pagi", tanggal: date, status: "DRAFT", dibuatOleh: "HSE", dibuatPada: `${date}T00:00:00Z`, workspace: { ...workspaceSnapshot(stateAwal(date)), pekerja: [workers[0]] }, readiness: { baselines: [baseline], checkins: [checkin], reviews: [] } }
@@ -61,7 +61,7 @@ describe("worker health directory projection", () => {
     expect(workerHealthRows(management, data, date).every(row => row.health === undefined)).toBe(true)
     const scoped = workerHealthRows(management, foreman, date)
     expect(scoped.map(row => row.worker.kode)).toEqual(["W01"])
-    expect(JSON.stringify(scoped)).not.toContain("Pusing")
+    expect(JSON.stringify(scoped)).not.toContain("Dizziness")
     expect(JSON.stringify(workerHealthRows(management, data, date))).not.toContain("MCU-001")
     expect(workerHealthHistory(management, data, "W01")).toEqual([])
     expect(workerHealthHistory(management, foreman, "W01")).toEqual([])

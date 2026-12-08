@@ -1,0 +1,12 @@
+# Caddy gets HTTPS certificates for both hosts automatically.
+{$API_HOST} {
+	request_body {
+		max_size 16KB
+	}
+	reverse_proxy api:8000
+}
+
+# MQTT over secure WebSockets (wss://MQTT_HOST) for devices and gateways.
+{$MQTT_HOST} {
+	reverse_proxy mosquitto:9001
+}

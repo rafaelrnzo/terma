@@ -13,7 +13,7 @@ const pekerja = (kode: string, tanggalMulai = "2020-01-01"): Pekerja => ({
   source: "test",
   origin: "AKTUAL",
 })
-const penugasan = (kode: string, tugasKode: string, zonaKode: string, apd = "Standar"): Penugasan => ({
+const penugasan = (kode: string, tugasKode: string, zonaKode: string, apd = "Standard"): Penugasan => ({
   pekerjaKode: kode,
   tugasKode,
   zonaKode,
@@ -98,7 +98,7 @@ describe("PRD acceptance cases", () => {
     const r = run(pekerja("W001", "2026-10-24"), penugasan("W001", "PENGECORAN", "COR_B"), [])
     expect(r.status).toBe("BATASI_ATAU_PINDAHKAN")
     expect(r.totalKerjaMenit).toBe(0)
-    expect(r.alasan.some((a) => a.includes("belum dikonfirmasi"))).toBe(true)
+    expect(r.alasan.some((a) => a.includes("not yet confirmed"))).toBe(true)
   })
 
   it("returning after 7+ days without exposure needs confirmation, not auto normal", () => {
@@ -132,7 +132,7 @@ describe("PRD acceptance cases", () => {
   })
 
   it("unsupported PPE goes to HSE review, no arbitrary correction", () => {
-    const r = run(pekerja("W005"), penugasan("W005", "PENGELASAN", "GUDANG", "Coverall tertutup"), hadirPenuh("W005"))
+    const r = run(pekerja("W005"), penugasan("W005", "PENGELASAN", "GUDANG", "Closed coverall"), hadirPenuh("W005"))
     expect(r.status).toBe("TINJAU_HSE")
     expect(r.totalKerjaMenit).toBe(0)
   })

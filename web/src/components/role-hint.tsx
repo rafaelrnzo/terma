@@ -13,8 +13,8 @@ export function RoleHint({ peran }: { peran: Role[] }) {
   return (
     <Alert className="mb-6 bg-card">
       <Info />
-      <AlertTitle>Modul ini ditangani oleh {peran.map((p) => LABEL_PERAN[p]).join(" atau ")}</AlertTitle>
-      <AlertDescription>Peran aktif Anda: {LABEL_PERAN[user.role]}. Halaman ini hanya dapat dikerjakan oleh peran yang berwenang.</AlertDescription>
+      <AlertTitle>This module is handled by {peran.map((p) => LABEL_PERAN[p]).join(" or ")}</AlertTitle>
+      <AlertDescription>Your active role: {LABEL_PERAN[user.role]}. Only authorised roles can work on this page.</AlertDescription>
     </Alert>
   )
 }

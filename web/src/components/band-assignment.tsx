@@ -22,20 +22,20 @@ export function WorkerBandCell({ code, date }: { code: string; date: string }) {
   const active = currentBandAllocations(state)
   const allocation = active.find(row => row.pekerjaKode === code)
   if ((user?.role === "KLINIK" || user?.role === "ADMIN") && !hasConsent(state, code, "BAND")) return <div>
-    <Button size="sm" variant="outline" onClick={() => dispatch({ type: "PERSETUJUAN_MEDIS", pekerjaKode: code, jenis: "BAND", aktif: true })}>Catat persetujuan Band</Button>
-    <p className="mt-1 text-xs text-muted-foreground">Setelah persetujuan tertulis pekerja</p>
+    <Button size="sm" variant="outline" onClick={() => dispatch({ type: "PERSETUJUAN_MEDIS", pekerjaKode: code, jenis: "BAND", aktif: true })}>Record Band consent</Button>
+    <p className="mt-1 text-xs text-muted-foreground">After the worker’s written consent</p>
   </div>
   const assignable = (user?.role === "HSE" || user?.role === "ADMIN") && shift && shift.tanggal === date && shift.status !== "CLOSED" && shift.workspace.pekerja.some(worker => worker.kode === code) && !allocation?.dipakaiPada
-  if (!assignable) return <div>{allocation?.dipakaiPada && <p className="mb-1 text-xs text-muted-foreground">{allocation.bandId} sedang dipakai</p>}<WorkerBandStatus code={code} date={date} />{(user?.role === "HSE" || user?.role === "ADMIN") && allocation?.dipakaiPada && releaseSuggested(state, code) && <p className="mt-1 text-xs text-success">Boleh dilepas: aklimatisasi selesai, hijau 3 shift</p>}</div>
-  if (!hasConsent(state, code, "BAND")) return <p className="text-sm text-muted-foreground">Perlu persetujuan Band dari Klinik</p>
+  if (!assignable) return <div>{allocation?.dipakaiPada && <p className="mb-1 text-xs text-muted-foreground">{allocation.bandId} in use</p>}<WorkerBandStatus code={code} date={date} />{(user?.role === "HSE" || user?.role === "ADMIN") && allocation?.dipakaiPada && releaseSuggested(state, code) && <p className="mt-1 text-xs text-success">Can be released: acclimatisation complete, green for 3 shifts</p>}</div>
+  if (!hasConsent(state, code, "BAND")) return <p className="text-sm text-muted-foreground">Band consent from the Clinic required</p>
   const rank = bandPriority(state).find(row => row.kode === code)?.rank
-  if (allocation) return <div><p className="text-sm">{allocation.bandId} ditetapkan</p>{user?.role === "ADMIN" ? <><Button size="sm" disabled={!canHandOverBand(shift, user.role)} onClick={() => dispatch({ type: "SERAH_BAND", allocationId: allocation.id })}>Sudah dipakai</Button>{!canHandOverBand(shift, user.role) && <p className="mt-1 text-xs text-muted-foreground">Buka shift hari ini untuk memulai pemantauan.</p>}</> : <p className="mt-1 text-xs text-muted-foreground">Menunggu serah-terima mandor</p>}</div>
+  if (allocation) return <div><p className="text-sm">{allocation.bandId} assigned</p>{user?.role === "ADMIN" ? <><Button size="sm" disabled={!canHandOverBand(shift, user.role)} onClick={() => dispatch({ type: "SERAH_BAND", allocationId: allocation.id })}>Now worn</Button>{!canHandOverBand(shift, user.role) && <p className="mt-1 text-xs text-muted-foreground">Open today’s shift to start monitoring.</p>}</> : <p className="mt-1 text-xs text-muted-foreground">Awaiting foreman handover</p>}</div>
   const free = BAND_UNITS.filter(bandId => !active.some(row => row.bandId === bandId))
-  if (!free.length) return <p className="text-sm text-muted-foreground">Semua Band sedang ditugaskan</p>
+  if (!free.length) return <p className="text-sm text-muted-foreground">All Bands are assigned</p>
   const bandId = picked || free[0]
-  return <div className="space-y-1"><p className="text-xs text-muted-foreground">Prioritas #{rank}</p><div className="flex items-center gap-2">
-    <OptionSelect id={`band-${code}`} aria-label="Pilih unit Band" value={bandId} onValueChange={pick} options={free.map(id => ({ value: id, label: id }))} />
-    <Button size="sm" variant="outline" onClick={() => dispatch({ type: "ATUR_BAND", bandId, pekerjaKode: code })}>Tetapkan</Button>
+  return <div className="space-y-1"><p className="text-xs text-muted-foreground">Priority #{rank}</p><div className="flex items-center gap-2">
+    <OptionSelect id={`band-${code}`} aria-label="Select Band unit" value={bandId} onValueChange={pick} options={free.map(id => ({ value: id, label: id }))} />
+    <Button size="sm" variant="outline" onClick={() => dispatch({ type: "ATUR_BAND", bandId, pekerjaKode: code })}>Assign</Button>
   </div></div>
 }
 
@@ -45,7 +45,7 @@ export function BandSuggestionButton() {
   const shift = currentShift(state)
   const suggestions = suggestedAllocations(state)
   if ((user?.role !== "HSE" && user?.role !== "ADMIN") || !shift || shift.status === "CLOSED" || !suggestions.length) return null
-  return <Button size="sm" variant="outline" onClick={() => { for (const row of suggestions) dispatch({ type: "ATUR_BAND", bandId: row.bandId, pekerjaKode: row.pekerjaKode }) }}>Terapkan usulan Band ({suggestions.length})</Button>
+  return <Button size="sm" variant="outline" onClick={() => { for (const row of suggestions) dispatch({ type: "ATUR_BAND", bandId: row.bandId, pekerjaKode: row.pekerjaKode }) }}>Apply Band suggestions ({suggestions.length})</Button>
 }
 
 /** Foreman's Band handoff for their own crew, on the foreman home. */
@@ -58,18 +58,18 @@ export function BandHandoff() {
   // Scanning a Band's QR records the next step for it: handed over, or returned if it is being worn.
   const scanned = (value: string) => {
     const row = mine.find(item => item.bandId === value.toUpperCase())
-    if (!row) { toast.error(`${value} tidak ditetapkan untuk regu Anda.`); return }
+    if (!row) { toast.error(`${value} is not assigned to your crew.`); return }
     dispatch(row.dipakaiPada ? { type: "KEMBALI_BAND", allocationId: row.id } : { type: "SERAH_BAND", allocationId: row.id })
   }
   return <section className="summon-panel mt-6 p-5" aria-labelledby="band-handoff-title">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="band-handoff-title" className="font-semibold">Serah-terima TERMA Band</h2>{mine.length > 0 && canHandOverBand(shift, user.role) && <QrScanButton label="Scan QR Band" onCode={scanned} />}</div>
-    {!mine.length ? <p className="mt-2 text-sm text-muted-foreground">Belum ada Band yang ditetapkan HSE untuk regu Anda.</p>
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="band-handoff-title" className="font-semibold">TERMA Band handover</h2>{mine.length > 0 && canHandOverBand(shift, user.role) && <QrScanButton label="Scan Band QR" onCode={scanned} />}</div>
+    {!mine.length ? <p className="mt-2 text-sm text-muted-foreground">HSE has not assigned any Bands to your crew yet.</p>
       : <ul className="mt-3 divide-y">{mine.map(row => <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-        <span><strong>{row.bandId}</strong> · {workers.find(worker => worker.kode === row.pekerjaKode)?.nama} · {row.dipakaiPada ? "sedang dipakai" : "menunggu serah-terima"}</span>
+        <span><strong>{row.bandId}</strong> · {workers.find(worker => worker.kode === row.pekerjaKode)?.nama} · {row.dipakaiPada ? "in use" : "awaiting handover"}</span>
         {row.dipakaiPada
-          ? <Button size="sm" variant="outline" disabled={!canReturnBand(shift, user.role)} onClick={() => dispatch({ type: "KEMBALI_BAND", allocationId: row.id })}>Dikembalikan & dibersihkan</Button>
-          : <Button size="sm" disabled={!canHandOverBand(shift, user.role)} onClick={() => dispatch({ type: "SERAH_BAND", allocationId: row.id })}>Sudah dipakai</Button>}
+          ? <Button size="sm" variant="outline" disabled={!canReturnBand(shift, user.role)} onClick={() => dispatch({ type: "KEMBALI_BAND", allocationId: row.id })}>Returned & cleaned</Button>
+          : <Button size="sm" disabled={!canHandOverBand(shift, user.role)} onClick={() => dispatch({ type: "SERAH_BAND", allocationId: row.id })}>Now worn</Button>}
       </li>)}</ul>}
-    {!canHandOverBand(shift, user.role) && mine.length > 0 && <p className="mt-2 text-xs text-muted-foreground">{user.role === "ADMIN" ? "Buka shift hari ini untuk memulai pemantauan Band." : "Serah-terima tersedia setelah HSE menerbitkan shift."}</p>}
+    {!canHandOverBand(shift, user.role) && mine.length > 0 && <p className="mt-2 text-xs text-muted-foreground">{user.role === "ADMIN" ? "Open today's shift to start Band monitoring." : "Handover is available once HSE issues the shift."}</p>}
   </section>
 }

@@ -4,17 +4,17 @@ import type { User } from "./types"
 import type { HealthBaseline, ReadinessReview, WorkerCheckin } from "./worker-readiness"
 
 export const MONITORING_STATUS = {
-  DITUNDA: "Penugasan ditunda",
-  PERLU_TINJAU: "Perlu tinjauan HSE",
-  DATA_KURANG: "Data belum lengkap",
-  DITINJAU: "Rencana disetujui",
+  DITUNDA: "Assignment deferred",
+  PERLU_TINJAU: "Needs HSE review",
+  DATA_KURANG: "Incomplete data",
+  DITINJAU: "Plan approved",
 } as const
 export type MonitoringStatus = keyof typeof MONITORING_STATUS
-export const CONDITION_LABEL = { BAIK: "Merasa baik", KURANG_BUGAR: "Kurang bugar", ADA_KELUHAN: "Ada keluhan" } as const
-export const BASELINE_LABEL = { TANPA_PEMBATASAN: "Tanpa pembatasan pada dokumen", DENGAN_PEMBATASAN: "Ada pembatasan kerja", PERLU_TINJAU: "Perlu tindak lanjut" } as const
+export const CONDITION_LABEL = { BAIK: "Feeling well", KURANG_BUGAR: "Feeling unwell", ADA_KELUHAN: "Has complaints" } as const
+export const BASELINE_LABEL = { TANPA_PEMBATASAN: "No restrictions on document", DENGAN_PEMBATASAN: "Work restrictions apply", PERLU_TINJAU: "Needs follow-up" } as const
 export type BaselineValidity = "BELUM_ADA" | "BELUM_BERLAKU" | "KEDALUWARSA" | "BERLAKU"
 export const BASELINE_VALIDITY_LABEL: Record<BaselineValidity, string> = {
-  BELUM_ADA: "Belum ada dokumen", BELUM_BERLAKU: "Belum berlaku", KEDALUWARSA: "Dokumen kedaluwarsa", BERLAKU: "Dokumen berlaku",
+  BELUM_ADA: "No document yet", BELUM_BERLAKU: "Not yet valid", KEDALUWARSA: "Document expired", BERLAKU: "Document valid",
 }
 
 export interface HealthEvidence {

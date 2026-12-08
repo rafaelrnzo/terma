@@ -29,7 +29,7 @@ export function useKioskCamera() {
     setError("")
     if (!navigator.mediaDevices?.getUserMedia) {
       setStatus("error")
-      setError("Browser ini belum mendukung kamera. Gunakan HTTPS, pratinjau, atau tap kartu.")
+      setError("This browser does not support the camera yet. Use HTTPS, preview, or tap a card.")
       return
     }
     setStatus("starting")

@@ -15,7 +15,7 @@ export function ShiftMonitoring() {
 
   return <>
 
-    <div className="role-metrics"><div><span>Rencana dalam lingkup Anda</span><strong>{flow.plans.length}</strong></div><div><span>Tindakan tercatat</span><strong>{flow.actions.length}</strong></div><div><span>Sudah dilaporkan</span><strong>{reported}<small> / {flow.actions.length}</small></strong></div><div><span>Diverifikasi HSE</span><strong>{verified}<small> / {flow.actions.length}</small></strong></div></div>
+    <div className="role-metrics"><div><span>Plans in your scope</span><strong>{flow.plans.length}</strong></div><div><span>Actions recorded</span><strong>{flow.actions.length}</strong></div><div><span>Reported</span><strong>{reported}<small> / {flow.actions.length}</small></strong></div><div><span>Verified by HSE</span><strong>{verified}<small> / {flow.actions.length}</small></strong></div></div>
     <HeatMonitor />
 
   </>

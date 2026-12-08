@@ -32,11 +32,11 @@ describe("daily workflow guidance", () => {
       { type: "KONFIRMASI", pekerjaKode: "W003", profil: "BERPENGALAMAN_KEMBALI", hari: 1 },
     )
     expect(step(s, "/paparan").selesai).toBe(false)
-    expect(step(s, "/paparan").progress).toBe("2/3 pekerja dikonfirmasi")
+    expect(step(s, "/paparan").progress).toBe("2/3 workers confirmed")
   })
   it("requires coverage of all assigned zone-hours, scoped by crew and date", () => {
     const s = populated()
-    expect(step(s, "/pengukuran").progress).toBe("16/24 interval dengan bacaan valid")
+    expect(step(s, "/pengukuran").progress).toBe("16/24 intervals with valid readings")
     expect(step(s, "/pengukuran").selesai).toBe(false)
     expect(step(s, "/pengukuran", mandor).selesai).toBe(true)
     expect(step({ ...s, tanggal: "2026-10-25" }, "/pengukuran", mandor).selesai).toBe(false)
@@ -46,7 +46,7 @@ describe("daily workflow guidance", () => {
     let s = populated()
     s = run(s, { type: "SETUJUI", rencanaId: rencanaAktif(s)[0].id })
     expect(step(s, "/rencana").selesai).toBe(false)
-    expect(step(s, "/rencana").progress).toBe("1/7 rencana disetujui")
+    expect(step(s, "/rencana").progress).toBe("1/7 plans approved")
     for (const r of rencanaAktif(s)) s = run(s, { type: "SETUJUI", rencanaId: r.id })
     expect(step(s, "/rencana").selesai).toBe(true)
     expect(step({ ...s, tanggal: "2026-10-25" }, "/rencana").selesai).toBe(false)

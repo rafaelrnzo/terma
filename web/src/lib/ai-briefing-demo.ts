@@ -1,15 +1,15 @@
 export type BriefingKind = "prioritas" | "absensi" | "panas" | "bantuan"
 
 export const DEMO_PROMPTS = [
-  { kind: "prioritas", label: "Apa prioritas shift pagi ini?" },
-  { kind: "absensi", label: "Bagaimana status absensi?" },
-  { kind: "panas", label: "Apa yang perlu dicek dari bacaan panas?" },
+  { kind: "prioritas", label: "What is this morning shift's priority?" },
+  { kind: "absensi", label: "What is the attendance status?" },
+  { kind: "panas", label: "What should be checked in the heat readings?" },
 ] as const
 
 export const DEMO_EVIDENCE = [
-  { label: "Bacaan WBGT", value: "29,1 °C", detail: "Zona Barat · 09.20", tone: "warm" },
-  { label: "Absensi", value: "Raya", detail: "Belum tercatat masuk", tone: "quiet" },
-  { label: "Rencana shift", value: "Menunggu", detail: "Pemeriksaan HSE", tone: "quiet" },
+  { label: "WBGT reading", value: "29.1 °C", detail: "West Zone · 09:20", tone: "warm" },
+  { label: "Attendance", value: "Raya", detail: "No check-in recorded", tone: "quiet" },
+  { label: "Shift plan", value: "Pending", detail: "HSE review", tone: "quiet" },
 ] as const
 
 export const DEMO_BRIEFINGS: Record<BriefingKind, {
@@ -18,43 +18,43 @@ export const DEMO_BRIEFINGS: Record<BriefingKind, {
   points: { label: string; text: string; source: string }[]
 }> = {
   prioritas: {
-    title: "Prioritas shift pagi",
-    summary: "Mulai dari bacaan panas di Zona Barat, lalu pastikan kehadiran dan rencana shift selaras sebelum pekerjaan berjalan.",
+    title: "Morning shift priorities",
+    summary: "Start with the heat readings in West Zone, then make sure attendance and the shift plan line up before work begins.",
     points: [
-      { label: "Tinjau bacaan", text: "WBGT contoh mencapai 29,1 °C pada 09.20, naik dari 27,9 °C pada 07.00. Cocokkan dengan pengukuran terbaru di lokasi.", source: "Bacaan WBGT simulasi" },
-      { label: "Konfirmasi kehadiran", text: "Raya belum memiliki catatan absen masuk pada skenario ini. Pastikan statusnya sebelum menghitung peserta shift.", source: "Absensi simulasi" },
-      { label: "Periksa rencana", text: "Rencana masih menunggu pemeriksaan HSE. Tinjau penugasan dan kondisi lapangan sebelum memberi persetujuan.", source: "Rencana shift simulasi" },
+      { label: "Review readings", text: "Sample WBGT reached 29.1 °C at 09:20, up from 27.9 °C at 07:00. Compare it with the latest on-site measurement.", source: "Simulated WBGT reading" },
+      { label: "Confirm attendance", text: "Raya has no check-in record in this scenario. Confirm their status before counting shift participants.", source: "Simulated attendance" },
+      { label: "Check the plan", text: "The plan is still awaiting HSE review. Review assignments and field conditions before approving.", source: "Simulated shift plan" },
     ],
   },
   absensi: {
-    title: "Status absensi shift",
-    summary: "Pada skenario contoh, satu pekerja dijadwalkan dan absensi masuknya belum tercatat.",
+    title: "Shift attendance status",
+    summary: "In the sample scenario, one worker is scheduled and their check-in has not been recorded.",
     points: [
-      { label: "Pekerja terjadwal", text: "Raya tercantum pada shift pagi. Identitas ini hanya bagian dari skenario simulasi.", source: "Jadwal simulasi" },
-      { label: "Belum absen", text: "Belum ada waktu masuk untuk Raya dalam cuplikan absensi contoh. Konfirmasi kehadiran melalui alur absensi sebelum menutup daftar hadir.", source: "Absensi simulasi" },
-      { label: "Langkah berikut", text: "Jika pekerja tidak hadir, perbarui penugasan di rencana shift agar jumlah peserta tetap tepat.", source: "Rencana shift simulasi" },
+      { label: "Scheduled worker", text: "Raya is listed on the morning shift. This identity is only part of the simulated scenario.", source: "Simulated schedule" },
+      { label: "Not checked in", text: "There is no check-in time for Raya in the sample attendance snapshot. Confirm attendance through the attendance flow before closing the roll.", source: "Simulated attendance" },
+      { label: "Next step", text: "If the worker is absent, update the assignments in the shift plan so the participant count stays accurate.", source: "Simulated shift plan" },
     ],
   },
   panas: {
-    title: "Bacaan panas yang perlu dicek",
-    summary: "Bacaan contoh di Zona Barat meningkat dalam dua jam. Periksa pengukuran terbaru dan kesesuaian rencana kerja di area tersebut.",
+    title: "Heat readings to check",
+    summary: "Sample readings in West Zone rose over two hours. Check the latest measurement and whether the work plan still fits that area.",
     points: [
-      { label: "Perubahan bacaan", text: "WBGT contoh berubah dari 27,9 °C pada 07.00 menjadi 29,1 °C pada 09.20.", source: "Bacaan WBGT simulasi" },
-      { label: "Validasi lapangan", text: "Pastikan perangkat dan lokasi pengukuran sesuai sebelum menggunakan angka tersebut untuk meninjau shift.", source: "Perangkat simulasi" },
-      { label: "Tinjau rencana", text: "Cocokkan kondisi terbaru dengan penugasan dan keputusan HSE yang berlaku.", source: "Rencana shift simulasi" },
+      { label: "Reading change", text: "Sample WBGT changed from 27.9 °C at 07:00 to 29.1 °C at 09:20.", source: "Simulated WBGT reading" },
+      { label: "Field validation", text: "Confirm the device and measurement location are correct before using these figures to review the shift.", source: "Simulated device" },
+      { label: "Review the plan", text: "Compare the latest conditions with current assignments and HSE decisions.", source: "Simulated shift plan" },
     ],
   },
   bantuan: {
-    title: "Pertanyaan ini belum tersedia",
-    summary: "Mode simulasi memakai jawaban contoh dan belum menganalisis pertanyaan bebas. Coba salah satu pertanyaan yang tersedia untuk melihat alur briefing.",
+    title: "This question is not available yet",
+    summary: "Simulation mode uses sample answers and does not analyse free-form questions yet. Try one of the available questions to see the briefing flow.",
     points: [],
   },
 }
 
 export function briefingKindFor(question: string): BriefingKind {
-  const text = question.toLocaleLowerCase("id-ID")
-  if (/absen|hadir|pekerja|raya/.test(text)) return "absensi"
-  if (/panas|wbgt|isbb|suhu|zona|sensor|bacaan|cuaca/.test(text)) return "panas"
-  if (/prioritas|shift|rencana|hse|hari ini|pagi|briefing/.test(text)) return "prioritas"
+  const text = question.toLocaleLowerCase("en-GB")
+  if (/absen|hadir|attendance|present|check-in|pekerja|worker|raya/.test(text)) return "absensi"
+  if (/panas|heat|wbgt|isbb|suhu|temperature|zona|zone|sensor|bacaan|reading|cuaca|weather/.test(text)) return "panas"
+  if (/prioritas|priorit|shift|rencana|plan|hse|hari ini|today|pagi|morning|briefing/.test(text)) return "prioritas"
   return "bantuan"
 }

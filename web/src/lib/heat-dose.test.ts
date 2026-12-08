@@ -8,7 +8,7 @@ import type { Action, AppState } from "./store-state"
 
 const today = "2026-11-06"
 const run = (s: AppState, ...a: Action[]) => a.reduce(reducer, s)
-const worker = (kode: string): Action => ({ type: "SIMPAN_PEKERJA", input: { kode, nama: kode, reguKode: "COR", tanggalMulai: "2026-01-01", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standar" } })
+const worker = (kode: string): Action => ({ type: "SIMPAN_PEKERJA", input: { kode, nama: kode, reguKode: "COR", tanggalMulai: "2026-01-01", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standard" } })
 const weight = DOSE_RULES.weight[TUGAS.find(task => task.kode === "PEMERIKSAAN")!.beban]
 
 /** Today's shift with ISBB 31 °C every hour in GUDANG (manual readings) and confirmed normal profiles. */
@@ -47,7 +47,7 @@ describe("check-out, daily dose and overtime", () => {
     const m = managementOf(s)
     s = { ...s, rencana: [], management: { ...m, shifts: [...["2026-11-03", "2026-11-04", "2026-11-05"].map(date => presence(s, date, { W01: "18:00" })), ...m.shifts] } }
     s = reducer(s, { type: "INPUT_BACAAN", zonaKode: "GUDANG", jamMulai: 8, isbb: 30, idAlat: "QUEST", kalibrasi: "C-1" })
-    expect(rencanaAktif(s).find(plan => plan.pekerjaKode === "W01")!.alasan.join(" ")).toContain("Lembur 3 shift berturut-turut (+1)")
+    expect(rencanaAktif(s).find(plan => plan.pekerjaKode === "W01")!.alasan.join(" ")).toContain("Overtime 3 consecutive shifts (+1)")
   })
 })
 

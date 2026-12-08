@@ -35,3 +35,5 @@ web/output/
 
 # Firmware WiFi credentials and device key
 firmware/**/secrets.h
+# MQTT credentials (generated on the server)
+server/mosquitto/passwd

@@ -4,7 +4,7 @@
 
 import type { Aturan, Regu, Tugas, User, Zona } from "./types"
 
-export const LOKASI = "Proyek Gedung · Lokasi 1"
+export const LOKASI = "Building Project · Site 1"
 export const NORMAL_PAPARAN_MENIT = 480 // planned normal exposure: 8 hours
 export const JAM_SHIFT = [8, 9, 10, 11, 12, 13, 14, 15] // hourly intervals 08.00–16.00
 /**
@@ -14,6 +14,8 @@ export const JAM_SHIFT = [8, 9, 10, 11, 12, 13, 14, 15] // hourly intervals 08.0
 export const AMBANG_USIA_BACAAN_MENIT = 120
 
 /** People at this site. The active user is picked in the header; roles limit what each can change. */
+/** Used by any account without a password set via scripts/set-password.mjs; shown on the login screen. */
+export const DEMO_PASSWORD = "terma-demo"
 export const SYSTEM_USER_ID = "sistem-terma"
 export const USERS: User[] = [
   { id: "hse-ratna", username: "ratna", nama: "Ratna", role: "HSE" },
@@ -24,29 +26,29 @@ export const USERS: User[] = [
   { id: "admin-demo", username: "admin", nama: "Admin", role: "ADMIN" },
   { id: "pegawai-demo-raya", username: "raya", nama: "Raya", role: "PEGAWAI", pekerjaKode: "RAYA001" },
   // Server jobs (05.30 draft) act as this account; it can never sign in (see lib/server/auth.ts).
-  { id: SYSTEM_USER_ID, username: "sistem", nama: "Sistem TERMA (otomatis)", role: "HSE" },
+  { id: SYSTEM_USER_ID, username: "sistem", nama: "TERMA System (automatic)", role: "HSE" },
 ]
 
 export const BAND_UNITS: string[] = ["BAND-01", "BAND-02"]
 
 export const REGU: Regu[] = [
-  { kode: "COR", nama: "Regu Cor", mandorId: "mandor-budi" },
-  { kode: "BEK", nama: "Regu Bekisting", mandorId: "mandor-sari" },
+  { kode: "COR", nama: "Concrete Crew", mandorId: "mandor-budi" },
+  { kode: "BEK", nama: "Formwork Crew", mandorId: "mandor-sari" },
 ]
 
 export const ZONA: Zona[] = [
-  { kode: "COR_B", nama: "Zona Cor B (terbuka)" },
-  { kode: "BEK_A", nama: "Zona Bekisting A (terbuka)" },
-  { kode: "GUDANG", nama: "Zona Gudang (teduh)" },
+  { kode: "COR_B", nama: "Zone Cor B (open)" },
+  { kode: "BEK_A", nama: "Zone Bekisting A (open)" },
+  { kode: "GUDANG", nama: "Zone Gudang (shaded)" },
 ]
 
 export const TUGAS: Tugas[] = [
-  { kode: "PENGECORAN", nama: "Pengecoran", beban: "BERAT" },
-  { kode: "PEMBESIAN", nama: "Pembesian", beban: "SEDANG" },
-  { kode: "BEKISTING", nama: "Pemasangan bekisting", beban: "SEDANG" },
-  { kode: "PENGELASAN", nama: "Pengelasan", beban: "SEDANG" },
-  { kode: "ANGKUT", nama: "Angkut material ringan", beban: "SEDANG" },
-  { kode: "PEMERIKSAAN", nama: "Pemeriksaan alat (teduh)", beban: "RINGAN" },
+  { kode: "PENGECORAN", nama: "Concrete pouring", beban: "BERAT" },
+  { kode: "PEMBESIAN", nama: "Rebar work", beban: "SEDANG" },
+  { kode: "BEKISTING", nama: "Formwork installation", beban: "SEDANG" },
+  { kode: "PENGELASAN", nama: "Welding", beban: "SEDANG" },
+  { kode: "ANGKUT", nama: "Light material hauling", beban: "SEDANG" },
+  { kode: "PEMERIKSAAN", nama: "Equipment inspection (shaded)", beban: "RINGAN" },
 ]
 
 /**
@@ -57,9 +59,9 @@ export const TUGAS: Tugas[] = [
 export const ATURAN_FIXTURE: Aturan = {
   kode: "NAB-FIXTURE",
   versi: "v0-fixture",
-  sumber: "Tabel PRD awal, mengacu Permenaker 5/2018 (belum diverifikasi ke naskah resmi)",
+  sumber: "Initial PRD table, based on Permenaker 5/2018 (not yet verified against the official text)",
   isFixture: true,
-  apdDidukung: ["Standar"],
+  apdDidukung: ["Standard"],
   rows: [
     { label: "75–100%", kerjaMaksMenit: 60, nab: { RINGAN: 31.0, SEDANG: 28.0 } },
     { label: "50–75%", kerjaMaksMenit: 45, nab: { RINGAN: 31.0, SEDANG: 29.0, BERAT: 27.5 } },

@@ -26,8 +26,8 @@ export function syncCompanyData(state: AppState): AppState {
     ["CMP007", "Gita Lestari", "BEK", "PEMERIKSAAN", "GUDANG", -100],
     ["CMP008", "Bima Putra", "BEK", "PEMERIKSAAN", "GUDANG", 0],
   ] satisfies [string, string, string, string, string, number][]
-  const workers: Pekerja[] = people.map(([kode, nama, reguKode, , , days]) => ({ kode, nama, reguKode, tanggalMulai: dateOffset(state.tanggal, days), source: "Company Data Hub · referensi lokal", origin: "SINTETIS", revision: 1, diarsipkan: false }))
-  const assignments: Penugasan[] = people.map(([pekerjaKode, , , tugasKode, zonaKode]) => ({ pekerjaKode, tugasKode, zonaKode, apd: "Standar", apdBerubah: false, version: 1 }))
-  const healthBaselines: HealthBaseline[] = workers.map(worker => ({ pekerjaKode: worker.kode, tanggalPemeriksaan: dateOffset(state.tanggal, -30), berlakuSampai: dateOffset(state.tanggal, 335), status: "PERLU_TINJAU", pembatasan: "Tinjau dokumen pemeriksaan sebelum penugasan.", sumber: `Company Data Hub · referensi lokal / ${worker.kode}`, dicatatOleh: "Company Data Hub", dicatatPada: now() }))
+  const workers: Pekerja[] = people.map(([kode, nama, reguKode, , , days]) => ({ kode, nama, reguKode, tanggalMulai: dateOffset(state.tanggal, days), source: "Company Data Hub · local reference", origin: "SINTETIS", revision: 1, diarsipkan: false }))
+  const assignments: Penugasan[] = people.map(([pekerjaKode, , , tugasKode, zonaKode]) => ({ pekerjaKode, tugasKode, zonaKode, apd: "Standard", apdBerubah: false, version: 1 }))
+  const healthBaselines: HealthBaseline[] = workers.map(worker => ({ pekerjaKode: worker.kode, tanggalPemeriksaan: dateOffset(state.tanggal, -30), berlakuSampai: dateOffset(state.tanggal, 335), status: "PERLU_TINJAU", pembatasan: "Review the examination document before assignment.", sumber: `Company Data Hub · local reference / ${worker.kode}`, dicatatOleh: "Company Data Hub", dicatatPada: now() }))
   return { ...state, management: { ...management, workers, assignments, healthBaselines, companySync: { source: "LOCAL_ADAPTER", syncedAt: now() } } }
 }

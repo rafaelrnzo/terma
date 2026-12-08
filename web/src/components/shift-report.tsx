@@ -43,21 +43,21 @@ export function ShiftReport() {
   return (
     <>
 
-      {shift && <p className="mb-5 rounded-md border p-4 text-sm">{shift.nama} · {shiftLabel(shift.status)}{shift.status === "CLOSED" ? ` · Ditutup ${shift.ditutupOleh}, ${new Date(shift.ditutupPada!).toLocaleString("id-ID")}` : " · Laporan sementara, shift belum ditutup"}</p>}
-      {readiness.required && <div className="mb-5 rounded-md border bg-card p-4 text-sm"><p>Absen awal: {readiness.checked}/{readiness.total} peserta.</p><Link href="/monitoring?tab=absensi" className="panel-link no-print mt-2">Lihat catatan kondisi awal sesuai peran</Link></div>}
+      {shift && <p className="mb-5 rounded-md border p-4 text-sm">{shift.nama} · {shiftLabel(shift.status)}{shift.status === "CLOSED" ? ` · Closed by ${shift.ditutupOleh}, ${new Date(shift.ditutupPada!).toLocaleString("en-GB")}` : " · Interim report, shift not closed yet"}</p>}
+      {readiness.required && <div className="mb-5 rounded-md border bg-card p-4 text-sm"><p>Initial check-in: {readiness.checked}/{readiness.total} {readiness.total === 1 ? "participant" : "participants"}.</p><Link href="/monitoring?tab=absensi" className="panel-link no-print mt-2">View initial condition records for your role</Link></div>}
       <div data-guide="report" className="no-print mb-6">
-        <p className="mb-3 text-sm text-muted-foreground">Lingkup: {user.role === "MANDOR" ? `regu ${user.reguKode}` : "seluruh regu"}</p>
-        <Button variant="outline" onClick={() => window.print()}><Printer /> Cetak laporan</Button>
+        <p className="mb-3 text-sm text-muted-foreground">Scope: {user.role === "MANDOR" ? `crew ${user.reguKode}` : "all crews"}</p>
+        <Button variant="outline" onClick={() => window.print()}><Printer /> Print report</Button>
       </div>
 
 
       <div className="space-y-6">
         <Card className="accent-summary report-summary border-0 bg-[image:var(--panel-accent)]">
           <CardHeader>
-            <CardTitle>Laporan shift TERMA · {LOKASI}</CardTitle>
+            <CardTitle>TERMA shift report · {LOKASI}</CardTitle>
             <CardDescription>
-              Tanggal rencana {state.tanggal} · aturan {ATURAN_FIXTURE.versi}{ATURAN_FIXTURE.isFixture ? " (fixture)" : ""}.
-              Dicetak {new Date().toLocaleString("id-ID")}.
+              Plan date {state.tanggal} · rules {ATURAN_FIXTURE.versi}{ATURAN_FIXTURE.isFixture ? " (fixture)" : ""}.
+              Printed {new Date().toLocaleString("en-GB")}.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -65,7 +65,7 @@ export function ShiftReport() {
               <div key={s} className="border-t pt-4">
                 <StatusChip status={s} />
                 <div className="mt-2 text-2xl font-semibold tabular-nums">{aktif.filter((r) => r.status === s).length}</div>
-                <div className="text-xs text-muted-foreground">dari {aktif.length} rencana aktif</div>
+                <div className="text-xs text-muted-foreground">of {aktif.length} active {aktif.length === 1 ? "plan" : "plans"}</div>
               </div>
             ))}
           </CardContent>
@@ -75,70 +75,70 @@ export function ShiftReport() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Tindak lanjut</CardTitle>
-            <CardDescription>Pesan dibaca ≠ tindakan selesai.</CardDescription>
+            <CardTitle>Follow-up</CardTitle>
+            <CardDescription>Message read ≠ action completed.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <Stat label={`Dilaporkan, dari ${jatuhTempo.length} tindakan jatuh tempo`} value={`${dilaporkan.length} / ${jatuhTempo.length}`} />
-              <Stat label={`Terverifikasi, dari ${jatuhTempo.length} tindakan jatuh tempo`} value={`${terverifikasi.length} / ${jatuhTempo.length}`} />
-              <Stat label="Dibatalkan karena perubahan rencana" value={dibatalkan.length} />
-              <Stat label="Pesan gagal (belum tersampaikan)" value={state.pengiriman.filter((p) => p.status === "GAGAL").length} />
+              <Stat label={`Reported, of ${jatuhTempo.length} due ${jatuhTempo.length === 1 ? "action" : "actions"}`} value={`${dilaporkan.length} / ${jatuhTempo.length}`} />
+              <Stat label={`Verified, of ${jatuhTempo.length} due ${jatuhTempo.length === 1 ? "action" : "actions"}`} value={`${terverifikasi.length} / ${jatuhTempo.length}`} />
+              <Stat label="Cancelled due to plan changes" value={dibatalkan.length} />
+              <Stat label="Failed messages (not delivered)" value={state.pengiriman.filter((p) => p.status === "GAGAL").length} />
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Kekosongan data</CardTitle>
-            <CardDescription>Data hilang ditandai.</CardDescription>
+            <CardTitle>Data gaps</CardTitle>
+            <CardDescription>Missing data is flagged.</CardDescription>
           </CardHeader>
           <CardContent className="divide-y text-sm">
-            <Gap judul={`Interval tanpa bacaan WBGT valid (${kosongUkur.length})`}>
-              {kosongUkur.length === 0 ? "Tidak ada." : ZONA.map((z) => {
+            <Gap judul={`Intervals without a valid WBGT reading (${kosongUkur.length})`}>
+              {kosongUkur.length === 0 ? "None." : ZONA.map((z) => {
                 const xs = kosongUkur.filter((k) => k.z.kode === z.kode)
                 return xs.length ? <div key={z.kode}>{z.nama}: {xs.map((x) => `${rentangJam(x.h)} (${x.q.replace(/_/g, " ")})`).join(", ")}</div> : null
               })}
             </Gap>
-            <Gap judul={`Kandidat adaptasi belum dikonfirmasi HSE (${belumKonfirmasi.length})`}>
-              {belumKonfirmasi.length ? belumKonfirmasi.map((p) => `${p.nama}: ${kandidatUntuk(state, p).keterangan}`).join(" · ") : "Tidak ada."}
+            <Gap judul={`Adaptation candidates not yet confirmed by HSE (${belumKonfirmasi.length})`}>
+              {belumKonfirmasi.length ? belumKonfirmasi.map((p) => `${p.nama}: ${kandidatUntuk(state, p).keterangan}`).join(" · ") : "None."}
             </Gap>
-            <Gap judul="Interval tanpa alokasi yang memenuhi aturan">
-              {aktif.flatMap((r) => r.intervals.filter((i) => i.barisNab === null && (i.kualitas === "TERUKUR" || i.kualitas === "REPLAY")).map((i) => `${state.pekerja.find((p) => p.kode === r.pekerjaKode)?.nama} ${rentangJam(i.jamMulai)}`)).join(", ") || "Tidak ada."}
+            <Gap judul="Intervals without a rule-compliant allocation">
+              {aktif.flatMap((r) => r.intervals.filter((i) => i.barisNab === null && (i.kualitas === "TERUKUR" || i.kualitas === "REPLAY")).map((i) => `${state.pekerja.find((p) => p.kode === r.pekerjaKode)?.nama} ${rentangJam(i.jamMulai)}`)).join(", ") || "None."}
             </Gap>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Versi rencana</CardTitle>
-            <CardDescription>Perubahan setelah disetujui perlu persetujuan ulang.</CardDescription>
+            <CardTitle>Plan versions</CardTitle>
+            <CardDescription>Changes after approval need re-approval.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="no-print mb-3 text-xs text-muted-foreground xl:hidden">Geser tabel ke samping untuk melihat seluruh kolom.</p>
-            <Table className="min-w-[1000px] print:min-w-0" aria-label="Versi rencana, geser untuk melihat seluruh kolom">
+            <p className="no-print mb-3 text-xs text-muted-foreground xl:hidden">Scroll the table sideways to see all columns.</p>
+            <Table className="min-w-[1000px] print:min-w-0" aria-label="Plan versions, scroll to see all columns">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Versi</TableHead>
-                  <TableHead>Pekerja</TableHead>
+                  <TableHead>Version</TableHead>
+                  <TableHead>Worker</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Kualitas data</TableHead>
-                  <TableHead className="text-right">Batas harian</TableHead>
-                  <TableHead className="text-right">Rencana</TableHead>
-                  <TableHead>Persetujuan</TableHead>
+                  <TableHead>Data quality</TableHead>
+                  <TableHead className="text-right">Daily limit</TableHead>
+                  <TableHead className="text-right">Plan</TableHead>
+                  <TableHead>Approval</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rencanaTanggal(state).length === 0 && <TableRow><TableCell colSpan={7} className="py-6 whitespace-normal text-muted-foreground">Belum ada versi rencana untuk tanggal ini.</TableCell></TableRow>}
+                {rencanaTanggal(state).length === 0 && <TableRow><TableCell colSpan={7} className="py-6 whitespace-normal text-muted-foreground">No plan versions for this date yet.</TableCell></TableRow>}
                 {rencanaTanggal(state).sort((a, b) => a.id.localeCompare(b.id)).map((r) => (
                   <TableRow key={r.id} className={r.digantikan ? "text-muted-foreground" : undefined}>
-                    <TableCell className="font-mono text-xs">{r.id}{r.digantikan && " (digantikan)"}</TableCell>
+                    <TableCell className="font-mono text-xs">{r.id}{r.digantikan && " (superseded)"}</TableCell>
                     <TableCell>{state.pekerja.find((p) => p.kode === r.pekerjaKode)?.nama}</TableCell>
                     <TableCell className="min-w-52"><StatusChip status={r.status} className="whitespace-nowrap" /></TableCell>
                     <TableCell className="min-w-36"><QualityBadge kualitas={r.kualitas} /></TableCell>
-                    <TableCell className="text-right tabular-nums">{r.batasHarianMenit} mnt</TableCell>
-                    <TableCell className="text-right tabular-nums">{r.totalKerjaMenit} mnt</TableCell>
-                    <TableCell className="text-xs">{r.disetujuiOleh ?? "belum"}</TableCell>
+                    <TableCell className="text-right tabular-nums">{r.batasHarianMenit} min</TableCell>
+                    <TableCell className="text-right tabular-nums">{r.totalKerjaMenit} min</TableCell>
+                    <TableCell className="text-xs">{r.disetujuiOleh ?? "not yet"}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -148,44 +148,44 @@ export function ShiftReport() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Sumber data</CardTitle>
+            <CardTitle>Data sources</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             {[...new Set(state.bacaan.filter((b) => b.tanggal === state.tanggal).map((b) => b.zonaKode))].map((z) => {
               const b = state.bacaan.filter((x) => x.zonaKode === z && x.tanggal === state.tanggal)
               return (
                 <div key={z} className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{ZONA.find((x) => x.kode === z)?.nama}</span>: {b.length} bacaan, alat {[...new Set(b.map((x) => x.idAlat))].join(", ")}
+                  <span className="font-medium">{ZONA.find((x) => x.kode === z)?.nama}</span>: {b.length} {b.length === 1 ? "reading" : "readings"}, device {[...new Set(b.map((x) => x.idAlat))].join(", ")}
                   {[...new Set(b.map((x) => x.origin))].map((o) => <OriginBadge key={o} origin={o} />)}
                 </div>
               )
             })}
-            <div>Prakiraan BMKG: {state.prakiraan.filter((p) => p.tanggal === state.tanggal).length} periode untuk tanggal ini, interval asli dipertahankan. Konteks saja, tidak dipakai untuk status siap.</div>
-            <div>Aturan: {ATURAN_FIXTURE.sumber}.</div>
+            <div>BMKG forecast: {state.prakiraan.filter((p) => p.tanggal === state.tanggal).length} periods for this date, original intervals kept. Context only, not used for readiness status.</div>
+            <div>Rules: {ATURAN_FIXTURE.sumber}.</div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Jejak audit ({state.audit.length})</CardTitle>
-            <CardDescription>Sinkronisasi data, konfirmasi, versi aturan, persetujuan, instruksi, tindakan, verifikasi, dan penolakan akses.</CardDescription>
+            <CardTitle>Audit trail ({state.audit.length})</CardTitle>
+            <CardDescription>Data sync, confirmations, rule versions, approvals, instructions, actions, verifications, and access denials.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="no-print mb-3 text-xs text-muted-foreground lg:hidden">Geser tabel ke samping untuk membaca aktor, aksi, dan detail.</p>
-            <Table className="min-w-[760px] print:min-w-0" aria-label="Jejak audit, geser untuk melihat seluruh kolom">
+            <p className="no-print mb-3 text-xs text-muted-foreground lg:hidden">Scroll the table sideways to read actor, action, and detail.</p>
+            <Table className="min-w-[760px] print:min-w-0" aria-label="Audit trail, scroll to see all columns">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Waktu</TableHead>
-                  <TableHead>Aktor</TableHead>
-                  <TableHead>Aksi</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Actor</TableHead>
+                  <TableHead>Action</TableHead>
                   <TableHead>Detail</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {state.audit.length === 0 && <TableRow><TableCell colSpan={4} className="py-6 whitespace-normal text-muted-foreground">{user.role === "MANDOR" ? "Jejak audit lintas regu hanya tersedia untuk HSE atau petugas data." : "Aktivitas data, persetujuan, dan verifikasi akan tercatat di sini."}</TableCell></TableRow>}
+                {state.audit.length === 0 && <TableRow><TableCell colSpan={4} className="py-6 whitespace-normal text-muted-foreground">{user.role === "MANDOR" ? "The cross-crew audit trail is only available to HSE or data officers." : "Data, approval, and verification activity will be recorded here."}</TableCell></TableRow>}
                 {state.audit.map((a, i) => (
                   <TableRow key={i}>
-                    <TableCell className="font-mono text-xs">{new Date(a.waktu).toLocaleTimeString("id-ID")}</TableCell>
+                    <TableCell className="font-mono text-xs">{new Date(a.waktu).toLocaleTimeString("en-GB")}</TableCell>
                     <TableCell className="text-xs">{a.aktor}</TableCell>
                     <TableCell className={`font-mono text-xs ${a.aksi === "AKSES_DITOLAK" ? "text-destructive" : ""}`}>{a.aksi}</TableCell>
                     <TableCell className="min-w-80 whitespace-normal text-xs print:min-w-0">{a.detail}</TableCell>
@@ -198,12 +198,12 @@ export function ShiftReport() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Batas klaim</CardTitle>
+            <CardTitle>Claim limits</CardTitle>
           </CardHeader>
           <CardContent className="text-sm leading-relaxed text-muted-foreground">
-            Status tindakan bukan pernyataan sehat, bebas risiko, atau izin medis bekerja. Kepatuhan administratif tidak otomatis berarti
-            pekerja terlindungi. Durasi dilaporkan atau diverifikasi bukan pengukuran fisiologis. MCU, diagnosis, skor ginjal, defisit minum,
-            dan suhu inti wearable tidak memengaruhi keputusan.{ATURAN_FIXTURE.isFixture && " Tabel NAB yang dipakai belum disahkan sebagai aturan operasional."}
+            Action status is not a statement of health, freedom from risk, or medical clearance to work. Administrative compliance does not
+            automatically mean workers are protected. Reported or verified durations are not physiological measurements. MCU, diagnoses, kidney scores,
+            drink deficit, and wearable core temperature do not affect decisions.{ATURAN_FIXTURE.isFixture && " The NAB (threshold limit) table in use has not been approved as an operational rule."}
           </CardContent>
         </Card>
       </div>

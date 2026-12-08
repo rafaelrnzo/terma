@@ -24,12 +24,12 @@ export function DashboardSnapshot() {
   const covered = zones.reduce((sum, zone) => sum + zone.valid, 0)
   const total = zones.length * JAM_SHIFT.length
   const metrics = [
-    { label: "Pekerja dalam lingkup", value: workers.length, suffix: "orang", detail: "Sesuai peran & regu Anda", Icon: UsersThreeIcon, href: "/impor", warning: false },
-    { label: "Rencana disetujui", value: approved, suffix: `/ ${plans.length}`, detail: "Ditinjau oleh HSE", Icon: ShieldCheckIcon, href: "/rencana", warning: false },
-    { label: "Perlu perhatian", value: attention, suffix: "pekerja", detail: "Adaptasi, pembatasan, atau tinjauan", Icon: WarningCircleIcon, href: "/insight", warning: attention > 0 },
-    { label: "Cakupan bacaan", value: total ? Math.round(covered / total * 100) : 0, suffix: "%", detail: `${covered} dari ${total} interval · termasuk replay`, Icon: RadioIcon, href: "/pengukuran", warning: false },
+    { label: "Workers in scope", value: workers.length, suffix: workers.length === 1 ? "person" : "people", detail: "Based on your role & crew", Icon: UsersThreeIcon, href: "/impor", warning: false },
+    { label: "Plans approved", value: approved, suffix: `/ ${plans.length}`, detail: "Reviewed by HSE", Icon: ShieldCheckIcon, href: "/rencana", warning: false },
+    { label: "Needs attention", value: attention, suffix: attention === 1 ? "worker" : "workers", detail: "Adaptation, restrictions, or review", Icon: WarningCircleIcon, href: "/insight", warning: attention > 0 },
+    { label: "Reading coverage", value: total ? Math.round(covered / total * 100) : 0, suffix: "%", detail: `${covered} of ${total} intervals · including replay`, Icon: RadioIcon, href: "/pengukuran", warning: false },
   ]
-  return <section className="metrics-grid" aria-label="Ringkasan data shift">{metrics.map(metric => <Link key={metric.label} href={metric.href} className="summon-panel metric-card group">
+  return <section className="metrics-grid" aria-label="Shift data summary">{metrics.map(metric => <Link key={metric.label} href={metric.href} className="summon-panel metric-card group">
     <div className="metric-label"><span>{metric.label}</span><metric.Icon size={18} /></div>
     <div className={`metric-value ${metric.warning ? "tone-warning" : ""}`}>{metric.value}<span>{metric.suffix}</span></div>
     <p className="metric-foot">{metric.warning ? <WarningCircleIcon size={13} className="tone-warning" /> : <CheckCircleIcon size={13} />}<span>{metric.detail}</span><ArrowUpRightIcon className="ml-auto shrink-0 opacity-0 transition-opacity group-hover:opacity-100" size={13} /></p>

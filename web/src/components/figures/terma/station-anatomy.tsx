@@ -6,15 +6,15 @@ import { MagnifyingGlassMinusIcon } from "@phosphor-icons/react/dist/csr/Magnify
 import { Button } from "@/components/ui/button"
 
 export function WetBulbInspection({ inspecting, onInspect }: { inspecting: boolean; onInspect: () => void }) {
-  return <Button variant="outline" size="sm" className="font-sans tracking-normal" aria-pressed={inspecting} onClick={onInspect}>{inspecting ? <MagnifyingGlassMinusIcon /> : <MagnifyingGlassPlusIcon />}{inspecting ? "Kembali ke Station" : "Perbesar wet bulb"}</Button>
+  return <Button variant="outline" size="sm" className="font-sans tracking-normal" aria-pressed={inspecting} onClick={onInspect}>{inspecting ? <MagnifyingGlassMinusIcon /> : <MagnifyingGlassPlusIcon />}{inspecting ? "Back to Station" : "Zoom in on wet bulb"}</Button>
 }
 
 export function StationAnatomy() {
-  return <section className="iot-station-anatomy" aria-label="Bagian pengukur Station">
-    <h4>Tiga bagian pengukur</h4>
-    <dl><div><dt>Black globe</dt><dd>Bola hitam tetap kering; menangkap pengaruh panas radiasi.</dd></div>
-      <div><dt>Natural wet bulb</dt><dd>Sensor bersumbu basah berada di udara. Ujung sumbu masuk ke air pada reservoir.</dd></div>
-      <div><dt>Suhu &amp; kelembapan udara</dt><dd>Sensor berada di dalam pelindung berlapis, terpisah dari reservoir.</dd></div></dl>
-    <p className="iot-cutaway-note"><DropIcon size={15} />Reservoir ditampilkan dalam potongan untuk memperlihatkan ujung sumbu yang terendam.</p>
+  return <section className="iot-station-anatomy" aria-label="Station measuring parts">
+    <h4>Three measuring parts</h4>
+    <dl><div><dt>Black globe</dt><dd>The black globe stays dry and captures the effect of radiant heat.</dd></div>
+      <div><dt>Natural wet bulb</dt><dd>A sensor with a wet wick sits in the air. The end of the wick dips into water in the reservoir.</dd></div>
+      <div><dt>Air temperature &amp; humidity</dt><dd>The sensor sits inside a layered shield, separate from the reservoir.</dd></div></dl>
+    <p className="iot-cutaway-note"><DropIcon size={15} />The reservoir is shown in cutaway to reveal the submerged end of the wick.</p>
   </section>
 }

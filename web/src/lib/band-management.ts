@@ -19,31 +19,31 @@ export function canReturnBand(shift: Pick<ShiftRecord, "status">, role: Role) {
 }
 export function manageBand(s: AppState, action: BandAction): AppState {
   const shift=currentShift(s), user=userById(s.sesi?.userId)
-  if (!shift || !user || shift.status === "CLOSED") return notice(s,"error","Buka shift yang belum ditutup.")
+  if (!shift || !user || shift.status === "CLOSED") return notice(s,"error","Open a shift that is not closed.")
   const active=currentBandAllocations(s)
   let bands=shift.bands ?? []
   if (action.type === "ATUR_BAND") {
-    if (user.role !== "HSE" && user.role !== "ADMIN") return notice(s,"error","Hanya HSE atau Admin yang menetapkan pemakai Band.")
-    if (!BAND_UNITS.includes(action.bandId) || !s.pekerja.some(row=>row.kode===action.pekerjaKode)) return notice(s,"error","Band atau peserta tidak tersedia.")
-    if (!hasConsent(s,action.pekerjaKode,"BAND")) return notice(s,"error","Persetujuan Band aktif diperlukan.")
+    if (user.role !== "HSE" && user.role !== "ADMIN") return notice(s,"error","Only HSE or Admin can assign Band wearers.")
+    if (!BAND_UNITS.includes(action.bandId) || !s.pekerja.some(row=>row.kode===action.pekerjaKode)) return notice(s,"error","Band or participant not available.")
+    if (!hasConsent(s,action.pekerjaKode,"BAND")) return notice(s,"error","Active Band consent is required.")
     const occupied=active.find(row=>row.bandId===action.bandId)
-    if (occupied?.pekerjaKode===action.pekerjaKode) return notice(s,"info","Penugasan Band sudah tercatat.")
-    if (occupied?.dipakaiPada) return notice(s,"error","Band masih dipakai. Catat pengembalian dan pembersihan sebelum dialihkan.")
-    if (active.some(row=>row.pekerjaKode===action.pekerjaKode)) return notice(s,"error","Pekerja sudah ditugaskan ke Band lain.")
+    if (occupied?.pekerjaKode===action.pekerjaKode) return notice(s,"info","Band assignment already recorded.")
+    if (occupied?.dipakaiPada) return notice(s,"error","Band still in use. Record its return and cleaning before reassigning.")
+    if (active.some(row=>row.pekerjaKode===action.pekerjaKode)) return notice(s,"error","Worker is already assigned to another Band.")
     const time=now()
     bands=[...bands.map(row=>row.id===occupied?.id ? {...row,dibatalkanPada:time} : row),{id:`${action.bandId}:${shift.id}:${bands.length+1}`,bandId:action.bandId,pekerjaKode:action.pekerjaKode,ditugaskanPada:time,oleh:user.nama}]
   } else {
     const allocation=active.find(row=>row.id===action.allocationId)
     const worker=s.pekerja.find(row=>row.kode===allocation?.pekerjaKode)
-    if (!allocation || !worker || (user.role !== "ADMIN" && (user.role !== "MANDOR" || worker.reguKode !== user.reguKode))) return notice(s,"error","Serah-terima hanya untuk Band regu Anda.")
+    if (!allocation || !worker || (user.role !== "ADMIN" && (user.role !== "MANDOR" || worker.reguKode !== user.reguKode))) return notice(s,"error","Handover is only for your crew's Bands.")
     const allowed = action.type === "SERAH_BAND" ? canHandOverBand(shift, user.role) : canReturnBand(shift, user.role)
-    if (!allowed) return notice(s,"error", user.role === "ADMIN" ? "Pemantauan Band dimulai pada shift hari ini atau shift berjalan." : "Serah-terima dilakukan pada shift berjalan.")
-    if (action.type === "SERAH_BAND" && !hasConsent(s,worker.kode,"BAND")) return notice(s,"error","Persetujuan Band sudah tidak aktif.")
-    if (action.type === "SERAH_BAND" && allocation.dipakaiPada) return notice(s,"info","Pemakaian Band sudah tercatat.")
-    if (action.type === "KEMBALI_BAND" && !allocation.dipakaiPada) return notice(s,"error","Band belum diserahkan kepada pekerja.")
+    if (!allowed) return notice(s,"error", user.role === "ADMIN" ? "Band monitoring starts on today's shift or the running shift." : "Handover happens on the running shift.")
+    if (action.type === "SERAH_BAND" && !hasConsent(s,worker.kode,"BAND")) return notice(s,"error","Band consent is no longer active.")
+    if (action.type === "SERAH_BAND" && allocation.dipakaiPada) return notice(s,"info","Band use already recorded.")
+    if (action.type === "KEMBALI_BAND" && !allocation.dipakaiPada) return notice(s,"error","Band has not been handed to the worker yet.")
     bands=bands.map(row=>row.id===allocation.id ? {...row,...(action.type === "SERAH_BAND" ? {dipakaiPada:now()} : {dikembalikanPada:now()})} : row)
   }
   const m=managementOf(s)
   const updated={...s,management:{...m,shifts:m.shifts.map(row=>row.id===shift.id ? {...row,bands} : row)}}
-  return notice(audit(updated,action.type,`${shift.id}: penugasan/serah-terima Band dicatat oleh ${user.nama}.`),"ok","Catatan Band tersimpan.")
+  return notice(audit(updated,action.type,`${shift.id}: Band assignment/handover recorded by ${user.nama}.`),"ok","Band record saved.")
 }

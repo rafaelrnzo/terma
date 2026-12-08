@@ -8,9 +8,9 @@ import { CheckIcon as Check } from "@phosphor-icons/react/dist/csr/Check"
 import project from "../../public/images/terma-project-diorama-blue.png"
 
 const areas = [
-  { name: "Area kerja", position: "work", title: "Kenali panas di setiap area.", description: "Tinjau bacaan panas per zona dan kualitas sumbernya sebelum menyusun rencana.", href: "/pengukuran", action: "Lihat pengukuran" },
-  { name: "Koordinasi regu", position: "crew", title: "Satu rencana untuk satu regu.", description: "HSE meninjau rencana. Mandor menerima instruksi dan mencatat pelaksanaannya.", href: "/instruksi", action: "Lihat instruksi mandor" },
-  { name: "Area istirahat", position: "rest", title: "Istirahat masuk dalam rencana.", description: "Telusuri jadwal kerja–istirahat tiap pekerja, lalu bandingkan dengan durasi aktual.", href: "/rencana", action: "Lihat rencana kerja" },
+  { name: "Work area", position: "work", title: "Know the heat in every area.", description: "Review heat readings per zone and the quality of their sources before drafting plans.", href: "/pengukuran", action: "View measurements" },
+  { name: "Crew coordination", position: "crew", title: "One plan for one crew.", description: "HSE reviews the plan. The foreman receives instructions and records their execution.", href: "/instruksi", action: "View foreman instructions" },
+  { name: "Rest area", position: "rest", title: "Rest is part of the plan.", description: "Trace each worker's work–rest schedule, then compare it with actual durations.", href: "/rencana", action: "View work plans" },
 ]
 
 export function LandingSite() {
@@ -18,18 +18,18 @@ export function LandingSite() {
   const [failed, setFailed] = useState(false)
   const area = areas[active]
 
-  return <div className="landing-site" role="group" aria-label="Jelajahi ilustrasi proyek TERMA">
+  return <div className="landing-site" role="group" aria-label="Explore the TERMA project illustration">
     <figure>
     <div className="landing-site-scene" data-image-failed={failed || undefined}>
-      <Image src={project} alt="Miniatur proyek konstruksi dengan bangunan, regu pekerja, dan tempat istirahat beratap biru." priority sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1023px) calc(100vw - 96px), (max-width: 1360px) 53vw, 712px" onError={() => setFailed(true)} />
-      {failed && <p className="landing-site-fallback">Ilustrasi belum dapat dimuat. Anda tetap bisa menjelajahi ketiga area di bawah.</p>}
+      <Image src={project} alt="Miniature construction project with a building, work crews, and a blue-roofed rest shelter." priority sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1023px) calc(100vw - 96px), (max-width: 1360px) 53vw, 712px" onError={() => setFailed(true)} />
+      {failed && <p className="landing-site-fallback">The illustration could not be loaded. You can still explore the three areas below.</p>}
       <div className="landing-site-pins" hidden={failed}>
-        {areas.map((item, index) => <button key={item.position} type="button" className={`site-pin site-pin-${item.position}`} aria-label={`Jelajahi ${item.name.toLowerCase()}`} aria-pressed={active === index} aria-controls="site-area-detail" onClick={() => setActive(index)}>{index + 1}</button>)}
+        {areas.map((item, index) => <button key={item.position} type="button" className={`site-pin site-pin-${item.position}`} aria-label={`Explore ${item.name.toLowerCase()}`} aria-pressed={active === index} aria-controls="site-area-detail" onClick={() => setActive(index)}>{index + 1}</button>)}
       </div>
     </div>
-    <figcaption className="landing-site-caption">Ilustrasi proyek · bukan peta atau data langsung</figcaption>
+    <figcaption className="landing-site-caption">Project illustration · not a map or live data</figcaption>
     </figure>
-    <div className="landing-site-choices" role="group" aria-label="Pilih area untuk mengenal fitur">
+    <div className="landing-site-choices" role="group" aria-label="Choose an area to learn about features">
       {areas.map((item, index) => <button key={item.position} type="button" aria-pressed={active === index} aria-controls="site-area-detail" onClick={() => setActive(index)} className="landing-site-choice">
         <span className="site-choice-number" aria-hidden>{active === index ? <Check size={14} /> : index + 1}</span>{item.name}
       </button>)}

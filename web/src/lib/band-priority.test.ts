@@ -7,7 +7,7 @@ import type { RiskColour } from "./types"
 
 const date = "2026-11-06"
 const run = (s: AppState, ...a: Action[]) => a.reduce(reducer, s)
-const worker = (kode: string): Action => ({ type: "SIMPAN_PEKERJA", input: { kode, nama: kode, reguKode: "COR", tanggalMulai: "2026-01-01", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standar" } })
+const worker = (kode: string): Action => ({ type: "SIMPAN_PEKERJA", input: { kode, nama: kode, reguKode: "COR", tanggalMulai: "2026-01-01", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standard" } })
 const colour = (s: AppState, code: string, riskColour: RiskColour, personalScore = 0): AppState => ({ ...s, rencana: s.rencana.map(plan => plan.pekerjaKode === code ? { ...plan, riskColour, personalScore } : plan) })
 
 function shift(codes: string[]) {

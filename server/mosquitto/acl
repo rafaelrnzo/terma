@@ -1,0 +1,6 @@
+# The API reads everything.
+user api
+topic read terma/+/+/telemetry
+
+# Every device logs in with its device_id as username and may only publish its own topic.
+pattern write terma/+/%u/telemetry

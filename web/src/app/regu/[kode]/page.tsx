@@ -16,7 +16,7 @@ export default function ReguPage({ params }: { params: Promise<{ kode: string }>
   const { state, user } = useApp()
   const regu = REGU.find((g) => g.kode === kode.toUpperCase())
   if (!user) return null
-  if (!regu) return <><PageHeader title="Regu tidak ditemukan" /><WorkflowEmpty title="Periksa kode regu" href="/ringkasan" label="Kembali ke ringkasan">Kode regu ini tidak terdaftar di lokasi ini.</WorkflowEmpty></>
+  if (!regu) return <><PageHeader title="Crew not found" /><WorkflowEmpty title="Check the crew code" href="/ringkasan" label="Back to summary">This crew code is not registered at this site.</WorkflowEmpty></>
 
   try {
     // Same check the data layer uses for reads: a foreman outside this crew is refused here,
@@ -29,17 +29,17 @@ export default function ReguPage({ params }: { params: Promise<{ kode: string }>
         <PageHeader title={regu.nama} />
         <Alert variant="destructive" className="bg-card">
           <ShieldAlert />
-          <AlertTitle>Akses ditolak</AlertTitle>
+          <AlertTitle>Access denied</AlertTitle>
           <AlertDescription>{e.message}</AlertDescription>
         </Alert>
         <div className="mt-4 flex flex-wrap gap-2">
           {user.reguKode && (
             <Button asChild>
-              <Link href={`/regu/${user.reguKode.toLowerCase()}`}>Buka regu Anda</Link>
+              <Link href={`/regu/${user.reguKode.toLowerCase()}`}>Open your crew</Link>
             </Button>
           )}
           <Button asChild variant="outline">
-            <Link href="/ringkasan">Kembali ke Ringkasan</Link>
+            <Link href="/ringkasan">Back to Summary</Link>
           </Button>
         </div>
       </>
@@ -52,7 +52,7 @@ export default function ReguPage({ params }: { params: Promise<{ kode: string }>
     <>
       <PageHeader title={regu.nama} />
       {rs.length === 0 ? (
-        <p className="text-muted-foreground">Belum ada rencana untuk regu ini.</p>
+        <p className="text-muted-foreground">No plans for this crew yet.</p>
       ) : (
         <div className="grid gap-6">
           {rs.map((r) => (

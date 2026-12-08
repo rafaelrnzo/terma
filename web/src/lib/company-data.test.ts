@@ -15,7 +15,7 @@ describe("company data connector", () => {
     expect(managementOf(reducer(state, { type: "SINKRON_PERUSAHAAN" })).workers).toEqual(company.workers)
   })
   it("preserves existing workers and health data rather than replacing them with references", () => {
-    const state = reducer(emptyWorkspaceState("2026-11-06"), { type: "SIMPAN_PEKERJA", input: { kode: "CUSTOM01", nama: "Pekerja tersimpan", reguKode: "COR", tanggalMulai: "2026-10-01", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standar" } })
+    const state = reducer(emptyWorkspaceState("2026-11-06"), { type: "SIMPAN_PEKERJA", input: { kode: "CUSTOM01", nama: "Pekerja tersimpan", reguKode: "COR", tanggalMulai: "2026-10-01", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standard" } })
     const synced = reducer(state, { type: "SINKRON_PERUSAHAAN" })
     expect(managementOf(synced).workers).toEqual(managementOf(state).workers)
     expect(managementOf(synced).companySync?.source).toBe("WORKSPACE")

@@ -23,7 +23,7 @@ interface OptionSelectProps<Value extends string> {
 }
 
 /** Short lists reuse Select; longer lists add search while retaining canonical option IDs. */
-export function OptionSelect<Value extends string>({ id, value, options, onValueChange, disabled, placeholder = "Pilih pilihan", searchPlaceholder = "Cari pilihan…", className, "aria-label": label }: OptionSelectProps<Value>) {
+export function OptionSelect<Value extends string>({ id, value, options, onValueChange, disabled, placeholder = "Select an option", searchPlaceholder = "Search options…", className, "aria-label": label }: OptionSelectProps<Value>) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [highlighted, setHighlighted] = useState<Value | null>(null)
@@ -31,7 +31,7 @@ export function OptionSelect<Value extends string>({ id, value, options, onValue
   const listId = useId()
   const selected = options.find(option => option.value === value)
   const selectedIndex = options.findIndex(option => option.value === value)
-  const filtered = options.map((option, index) => ({ ...option, index })).filter(option => `${option.label} ${option.value} ${option.keywords ?? ""}`.toLocaleLowerCase("id").includes(query.trim().toLocaleLowerCase("id")))
+  const filtered = options.map((option, index) => ({ ...option, index })).filter(option => `${option.label} ${option.value} ${option.keywords ?? ""}`.toLocaleLowerCase("en-GB").includes(query.trim().toLocaleLowerCase("en-GB")))
   const enabled = filtered.filter(option => !option.disabled)
   const active = enabled.find(option => option.value === highlighted) ?? enabled[0]
 
@@ -65,7 +65,7 @@ export function OptionSelect<Value extends string>({ id, value, options, onValue
       <div className="relative border-b p-2"><MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden /><Input ref={search} type="search" value={query} onChange={event => { setQuery(event.target.value); setHighlighted(null) }} onKeyDown={navigate} placeholder={searchPlaceholder} aria-label={searchPlaceholder} aria-controls={listId} aria-activedescendant={active ? `${listId}-${active.index}` : undefined} className="pl-9" autoComplete="off" /></div>
       <div id={listId} role="listbox" aria-label={label ?? placeholder} className="max-h-64 overflow-y-auto p-1">
         {filtered.map(option => <button key={option.value} id={`${listId}-${option.index}`} type="button" role="option" tabIndex={-1} aria-selected={option.value === value} disabled={option.disabled} onMouseDown={event => event.preventDefault()} onPointerMove={() => { if (!option.disabled) setHighlighted(option.value) }} onClick={() => choose(option)} className={cn("flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-base outline-none disabled:pointer-events-none disabled:opacity-50 md:text-sm", active?.value === option.value && "bg-accent text-accent-foreground", option.value === value && "font-medium text-primary")}><span className="min-w-0 flex-1 break-words">{option.label}</span>{option.value === value && <CheckIcon weight="bold" className="size-4 shrink-0" aria-hidden />}</button>)}
-        {!filtered.length && <p role="status" className="px-3 py-6 text-center text-sm text-muted-foreground">Tidak ada pilihan yang cocok.</p>}
+        {!filtered.length && <p role="status" className="px-3 py-6 text-center text-sm text-muted-foreground">No matching options.</p>}
       </div>
     </Popover.Content></Popover.Portal>
   </Popover.Root>

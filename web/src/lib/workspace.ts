@@ -6,49 +6,49 @@ import type { AppState } from "./store"
 import type { User } from "./types"
 
 export const SURFACES = [
-  { href: "/monitoring?tab=absensi", label: "Absensi & kondisi awal", detail: "Cakupan kehadiran; jawaban kondisi tubuh hanya untuk Klinik" },
-  { href: "/impor?tab=pemeriksaan", label: "Baseline kesehatan perusahaan", detail: "Ringkasan pemeriksaan dan pembatasan kerja untuk ditinjau HSE" },
-  { href: "/forecasting", label: "Forecasting · peta prakiraan", detail: "Prakiraan cuaca, suhu dan kelembapan per periode untuk persiapan shift" },
-  { href: "/monitoring", label: "Monitoring shift", detail: "Peta WBGT per zona, kualitas bacaan, dan progres pelaksanaan regu" },
-  { href: "/monitoring?tab=analitik", label: "Analitik shift", detail: "Grafik kondisi panas, adaptasi, dan ringkasan data shift terpilih" },
-  { href: "/perangkat", label: "Perangkat IoT", detail: "TERMA Station, smart water station RFID, TERMA Band BLE" },
-  { href: "/laporan/bulanan", label: "Rekap bulanan", detail: "Akumulasi durasi terverifikasi per pekerja" },
-  { href: "/", label: "Tentang TERMA", detail: "Pengantar aplikasi dan alur HSE–mandor" },
-  { href: "/ringkasan", label: "Shift kerja", detail: "Buat draft, pilih peserta, lanjutkan shift, dan lihat hasil penutupan" },
-  { href: "/impor", label: "Data pekerja", detail: "Tambah, edit, hapus, dan arsipkan pekerja serta penugasan awal" },
-  { href: "/rencana?tab=adaptasi", label: "Adaptasi pekerja", detail: "Riwayat kehadiran dan konfirmasi HSE" },
-  { href: "/pengukuran", label: "Pengukuran WBGT", detail: "Bacaan panas per zona dan jam" },
-  { href: "/rencana", label: "Rencana kerja", detail: "Batas paparan, penugasan, dan persetujuan" },
-  { href: "/instruksi", label: "Instruksi mandor", detail: "Pembagian dan penerimaan rencana per regu" },
-  { href: "/tindakan", label: "Tindakan & verifikasi", detail: "Pelaksanaan, laporan mandor, dan pemeriksaan HSE" },
-  { href: "/laporan", label: "Laporan & audit", detail: "Rekap shift dan jejak aktivitas" },
+  { href: "/monitoring?tab=absensi", label: "Attendance & initial condition", detail: "Attendance coverage; body-condition answers are for the Clinic only" },
+  { href: "/impor?tab=pemeriksaan", label: "Company health baseline", detail: "Examination summaries and work restrictions for HSE review" },
+  { href: "/forecasting", label: "Forecasting · forecast map", detail: "Weather, temperature and humidity forecast per period for shift preparation" },
+  { href: "/monitoring", label: "Shift monitoring", detail: "WBGT map per zone, reading quality, and crew progress" },
+  { href: "/monitoring?tab=analitik", label: "Shift analytics", detail: "Heat, acclimatisation charts and a data summary for the selected shift" },
+  { href: "/perangkat", label: "IoT devices", detail: "TERMA Station, RFID smart water station, TERMA Band BLE" },
+  { href: "/laporan/bulanan", label: "Monthly summary", detail: "Accumulated verified duration per worker" },
+  { href: "/", label: "About TERMA", detail: "App introduction and the HSE–foreman flow" },
+  { href: "/ringkasan", label: "Work shifts", detail: "Create drafts, choose participants, continue shifts, and view closing results" },
+  { href: "/impor", label: "Worker data", detail: "Add, edit, delete, and archive workers and initial assignments" },
+  { href: "/rencana?tab=adaptasi", label: "Worker acclimatisation", detail: "Attendance history and HSE confirmation" },
+  { href: "/pengukuran", label: "WBGT measurements", detail: "Heat readings per zone and hour" },
+  { href: "/rencana", label: "Work plans", detail: "Exposure limits, assignments, and approval" },
+  { href: "/instruksi", label: "Foreman instructions", detail: "Plan sharing and acknowledgement per crew" },
+  { href: "/tindakan", label: "Actions & verification", detail: "Execution, foreman reports, and HSE checks" },
+  { href: "/laporan", label: "Reports & audit", detail: "Shift summaries and activity trail" },
 ]
 
 export const STEP_OUTCOMES: Record<string, string> = {
-  "/impor": "Identitas, penugasan, dan kehadiran siap ditinjau.",
-  "/paparan": "Profil adaptasi dikonfirmasi untuk perhitungan rencana.",
-  "/pengukuran": "Sumber bacaan per zona dan interval dapat ditelusuri.",
-  "/rencana": "Versi rencana disetujui HSE sebelum dibagikan.",
-  "/instruksi": "Mandor mengakui penerimaan versi rencana yang tepat.",
-  "/tindakan": "Durasi aktual dilaporkan mandor dan diperiksa HSE.",
-  "/laporan": "Rekap administratif beserta kekosongan datanya.",
+  "/impor": "Identities, assignments, and attendance ready for review.",
+  "/paparan": "Acclimatisation profiles confirmed for plan calculation.",
+  "/pengukuran": "Reading sources per zone and interval are traceable.",
+  "/rencana": "Plan version approved by HSE before sharing.",
+  "/instruksi": "Foreman acknowledges receipt of the correct plan version.",
+  "/tindakan": "Actual duration reported by the foreman and checked by HSE.",
+  "/laporan": "Administrative summary including its data gaps.",
 }
 
 export function searchWorkspace(s: AppState, user: User, query: string) {
-  const terms = query.toLocaleLowerCase("id-ID").trim().split(/\s+/).filter(Boolean)
-  const matches = (text: string) => terms.every(t => text.toLocaleLowerCase("id-ID").includes(t))
+  const terms = query.toLocaleLowerCase("en-GB").trim().split(/\s+/).filter(Boolean)
+  const matches = (text: string) => terms.every(t => text.toLocaleLowerCase("en-GB").includes(t))
   return [
-    ...SURFACES.filter(p => pageAllowedFor(user,p.href.includes("tab=absensi") ? "/absensi" : p.href.split("?")[0]) && matches(p.label + " " + p.detail)).map(p => ({ ...p, kind: "Halaman" })),
-    ...lingkupPekerja(user, s.pekerja).filter(p => matches(`${p.nama} ${p.kode} ${p.reguKode}`)).map(p => ({ href: `/pekerja/${p.kode}`, label: p.nama, detail: `${p.kode} · Regu ${p.reguKode}`, kind: "Pekerja" })),
+    ...SURFACES.filter(p => pageAllowedFor(user,p.href.includes("tab=absensi") ? "/absensi" : p.href.split("?")[0]) && matches(p.label + " " + p.detail)).map(p => ({ ...p, kind: "Page" })),
+    ...lingkupPekerja(user, s.pekerja).filter(p => matches(`${p.nama} ${p.kode} ${p.reguKode}`)).map(p => ({ href: `/pekerja/${p.kode}`, label: p.nama, detail: `${p.kode} · Crew ${p.reguKode}`, kind: "Worker" })),
   ]
 }
 
 export function attentionItems(s: AppState, user: User) {
-  return workflow(s, user).filter(step => step.no !== "7" && !step.selesai && step.peran.includes(user.role))
+  return workflow(s, user).filter(step => step.no !== "7" && !step.selesai && (user.role === "ADMIN" || step.peran.includes(user.role)))
 }
 
 export function tanggalLabel(value: string) {
-  return new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "UTC" }).format(new Date(value + "T00:00:00Z"))
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(value + "T00:00:00Z"))
 }
 
 /** Read scope for summary/detail surfaces; the original shared demo is never mutated. */

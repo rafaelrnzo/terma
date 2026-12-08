@@ -39,15 +39,15 @@ export function QrScanButton({ label, onCode }: { label: string; onCode: (value:
           if (value && !stopped) { stopped = true; setOpen(false); latest.current(value.trim()) }
         }).catch(() => undefined) // a frame that cannot be read is simply skipped
       }, 300)
-    }).catch(() => setError("Izin kamera ditolak. Izinkan kamera di browser, atau gunakan tombol di daftar."))
+    }).catch(() => setError("Camera permission denied. Allow camera access in your browser, or use the buttons in the list."))
     return () => { stopped = true; window.clearInterval(timer); stream?.getTracks().forEach(track => track.stop()) }
   }, [open, error])
   return <>
-    <Button size="sm" variant="outline" onClick={() => { setError(nativeDetector() ? "" : "Browser ini belum mendukung scan QR. Gunakan Chrome di HP, atau tombol di daftar."); setOpen(true) }}><QrCodeIcon />{label}</Button>
+    <Button size="sm" variant="outline" onClick={() => { setError(nativeDetector() ? "" : "This browser does not support QR scanning yet. Use Chrome on a phone, or the buttons in the list."); setOpen(true) }}><QrCodeIcon />{label}</Button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent>
-        <DialogHeader><DialogTitle>{label}</DialogTitle><DialogDescription>Arahkan kamera ke QR pada Band.</DialogDescription></DialogHeader>
-        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : <video ref={video} muted playsInline className="aspect-square w-full rounded-md bg-black object-cover" aria-label="Kamera untuk scan QR Band" />}
+        <DialogHeader><DialogTitle>{label}</DialogTitle><DialogDescription>Point the camera at the QR code on the Band.</DialogDescription></DialogHeader>
+        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : <video ref={video} muted playsInline className="aspect-square w-full rounded-md bg-black object-cover" aria-label="Camera for scanning the Band QR code" />}
       </DialogContent>
     </Dialog>
   </>

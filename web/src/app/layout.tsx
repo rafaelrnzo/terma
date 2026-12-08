@@ -10,12 +10,12 @@ const geist = Geist({ variable: "--font-geist", subsets: ["latin"], display: "sw
 
 export const metadata: Metadata = {
   title: "TERMA · Thermal Exposure & Renal Monitoring Assistant",
-  description: "Satu rencana paparan panas untuk setiap pekerja. Pemantauan IoT, persetujuan HSE, dan tindak lanjut klinik.",
+  description: "One heat-exposure plan for every worker. IoT monitoring, HSE approval, and clinic follow-up.",
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="id" className={geist.variable} suppressHydrationWarning>
+    <html lang="en" className={geist.variable} suppressHydrationWarning>
       <body className="antialiased">
         <UiProvider><AppProvider>
           <AppShell>{children}</AppShell><WaterVisitNotifications />

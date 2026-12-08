@@ -26,17 +26,17 @@ export function placementOf(s: AppState, deviceId: string) { return stationPlace
 
 export function manageStationPlacement(s: AppState, a: StationPlacementAction): AppState {
   const user = userById(s.sesi?.userId)
-  if (!user || !["ADMIN", "HSE", "PETUGAS_DATA"].includes(user.role)) return notice(s, "error", "Penempatan Station diatur oleh Admin, HSE, atau petugas data.")
+  if (!user || !["ADMIN", "HSE", "PETUGAS_DATA"].includes(user.role)) return notice(s, "error", "Station placement is managed by Admin, HSE, or data officers.")
   const m = managementOf(s)
   const rows = m.stationPlacements ?? []
   if (a.type === "HAPUS_PENEMPATAN_STATION") {
-    if (!rows.some(row => row.deviceId === a.deviceId)) return notice(s, "error", "Penempatan Station tidak ditemukan.")
+    if (!rows.some(row => row.deviceId === a.deviceId)) return notice(s, "error", "Station placement not found.")
     const next = { ...s, management: { ...m, stationPlacements: rows.filter(row => row.deviceId !== a.deviceId) } }
-    return notice(audit(next, "PENEMPATAN_STATION", `${a.deviceId} dilepas dari lokasi.`), "ok", `${a.deviceId} dilepas. Bacaan berikutnya memakai zona dari perangkat.`)
+    return notice(audit(next, "PENEMPATAN_STATION", `${a.deviceId} removed from location.`), "ok", `${a.deviceId} removed. Subsequent readings use the zone from the device.`)
   }
   const row: StationPlacement = { deviceId: a.deviceId.trim().toUpperCase(), namaLokasi: a.namaLokasi?.trim() || undefined, zonaKode: a.zonaKode, lat: a.lat, lng: a.lng, dipasangPada: new Date().toISOString(), oleh: user.nama, selisihGlobe: a.selisihGlobe || undefined }
-  if (!validPlacement(row)) return notice(s, "error", "Isi ID Station, nama lokasi, pilih titik pada peta, dan selisih bola hitam 0–30 °C yang valid.")
+  if (!validPlacement(row)) return notice(s, "error", "Enter Station ID, location name, pick a point on the map, and a valid black-globe offset of 0–30 °C.")
   const next = { ...s, management: { ...m, stationPlacements: [...rows.filter(item => item.deviceId !== row.deviceId), row] } }
   const location = row.namaLokasi ?? ZONA.find(item => item.kode === row.zonaKode)?.nama ?? row.zonaKode
-  return notice(audit(next, "PENEMPATAN_STATION", `${row.deviceId} dipasang di ${location} (${row.lat.toFixed(5)}, ${row.lng.toFixed(5)}).`), "ok", `${row.deviceId} tercatat di ${location}.`)
+  return notice(audit(next, "PENEMPATAN_STATION", `${row.deviceId} installed at ${location} (${row.lat.toFixed(5)}, ${row.lng.toFixed(5)}).`), "ok", `${row.deviceId} recorded at ${location}.`)
 }

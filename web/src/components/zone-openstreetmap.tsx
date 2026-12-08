@@ -20,7 +20,7 @@ export default function ZoneOpenStreetMap({ zones, selected, onZone, center = DE
       if (point) marker.marker.setLatLng([point[1], point[0]])
       const zone = zones.find(item => item.kode === marker.code)
       marker.button.setAttribute("aria-pressed", String(marker.code === selected))
-      marker.value.textContent = zone?.value ?? "Belum tersedia"
+      marker.value.textContent = zone?.value ?? "Not available yet"
     }
   }, [zones, selected, onZone, onFailure, placements, onPick, picked, longitude, latitude])
   useEffect(() => {
@@ -45,7 +45,7 @@ export default function ZoneOpenStreetMap({ zones, selected, onZone, center = DE
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
         const instance = L.map(root.current, { center: [latitude, longitude], zoom: 16, zoomSnap: .25, minZoom: 11, maxZoom: 19, scrollWheelZoom: false, zoomControl: false, zoomAnimation: !reduced, fadeAnimation: !reduced, markerZoomAnimation: !reduced })
         map.current = instance
-        L.control.zoom({ zoomInTitle: "Perbesar peta", zoomOutTitle: "Perkecil peta" }).addTo(instance)
+        L.control.zoom({ zoomInTitle: "Zoom in map", zoomOutTitle: "Zoom out map" }).addTo(instance)
         const points = [
           ...latest.current.zones.flatMap(zone => { const point = zonePoint(zone.kode, [longitude, latitude], latest.current.placements); return point ? [L.latLng(point[1], point[0])] : [] }),
           ...latest.current.placements.map(row => L.latLng(row.lat, row.lng)),
@@ -63,7 +63,7 @@ export default function ZoneOpenStreetMap({ zones, selected, onZone, center = DE
           const button = document.createElement("button")
           button.type = "button"
           button.className = "osm-zone-button"
-          button.setAttribute("aria-label", `Pilih ${zone.nama}`)
+          button.setAttribute("aria-label", `Select ${zone.nama}`)
           button.setAttribute("aria-pressed", String(zone.kode === latest.current.selected))
           button.style.setProperty("--zone-fill", position.color)
           const name = document.createElement("span")
@@ -82,7 +82,7 @@ export default function ZoneOpenStreetMap({ zones, selected, onZone, center = DE
           const button = document.createElement("button")
           button.type = "button"
           button.className = "osm-station-button"
-          button.setAttribute("aria-label", `Pilih lokasi ${station.namaLokasi ?? station.deviceId}`)
+          button.setAttribute("aria-label", `Select location ${station.namaLokasi ?? station.deviceId}`)
           button.textContent = station.namaLokasi ? `${station.deviceId} · ${station.namaLokasi}` : station.deviceId
           button.addEventListener("click", () => latest.current.onPick?.(station.lat, station.lng))
           L.DomEvent.disableClickPropagation(button)
@@ -97,5 +97,5 @@ export default function ZoneOpenStreetMap({ zones, selected, onZone, center = DE
     void initialize()
     return () => { disposed = true; window.clearTimeout(timeout); observer?.disconnect(); markers.current = []; pickMarker.current = null; map.current?.remove(); map.current = null }
   }, [longitude, latitude, placements])
-  return <div ref={root} className="geographic-map" role="region" aria-label="Peta OpenStreetMap dengan zona kerja" />
+  return <div ref={root} className="geographic-map" role="region" aria-label="OpenStreetMap map with work zones" />
 }

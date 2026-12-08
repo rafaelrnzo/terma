@@ -17,14 +17,14 @@ export function HeatMonitor() {
   if (!user) return null
   const zones = overviewZones(state, user, hour)
   const selected = zones.find(z => z.kode === zoneCode) ?? zones[0]
-  if (!selected) return <p>Belum ada zona dalam lingkup Anda.</p>
+  if (!selected) return <p>No zones in your scope yet.</p>
   return <div className="space-y-6">
     <ZoneOverview zones={zones} selected={selected} onZone={setZoneCode} hour={hour} onHour={setHour} />
-    <Accordion type="single" collapsible defaultValue="history" className="heat-history border-t bg-card"><AccordionItem value="history" className="border-0"><AccordionTrigger className="py-5">Profil panas & riwayat bacaan · {selected.nama.split(" (")[0]}</AccordionTrigger><AccordionContent className="pb-6">
+    <Accordion type="single" collapsible defaultValue="history" className="heat-history border-t bg-card"><AccordionItem value="history" className="border-0"><AccordionTrigger className="py-5">Heat profile & reading history · {selected.nama.split(" (")[0]}</AccordionTrigger><AccordionContent className="pb-6">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-muted-foreground">WBGT / ISBB (°C) · {selected.nama}</p><QualityBadge kualitas={selected.kualitas} /></div>
-      <p className="mb-3 text-xs text-muted-foreground md:hidden">Geser grafik untuk melihat semua jam, 08.00–15.00.</p>
-      <div className="chart-scroll" tabIndex={0} role="region" aria-label="Grafik WBGT per jam, dapat digulir"><ExposureChart zone={selected} hour={hour} /></div>
-      <Accordion type="single" collapsible className="mt-3 border-t"><AccordionItem value="bacaan"><AccordionTrigger>Lihat nilai & sumber per jam</AccordionTrigger><AccordionContent><Table><TableHeader><TableRow><TableHead>Jam</TableHead><TableHead>ISBB</TableHead><TableHead>Kualitas</TableHead></TableRow></TableHeader><TableBody>{selected.series.map(p => <TableRow key={p.hour}><TableCell>{jam(p.hour)}</TableCell><TableCell>{p.reading ? p.reading.isbb.toFixed(1).replace(".", ",") + " °C" : "Belum tersedia"}</TableCell><TableCell><QualityBadge kualitas={p.kualitas} /></TableCell></TableRow>)}</TableBody></Table></AccordionContent></AccordionItem></Accordion>
+      <p className="mb-3 text-xs text-muted-foreground md:hidden">Scroll the chart to see all hours, 08.00–15.00.</p>
+      <div className="chart-scroll" tabIndex={0} role="region" aria-label="Hourly WBGT chart, scrollable"><ExposureChart zone={selected} hour={hour} /></div>
+      <Accordion type="single" collapsible className="mt-3 border-t"><AccordionItem value="bacaan"><AccordionTrigger>View values & sources per hour</AccordionTrigger><AccordionContent><Table><TableHeader><TableRow><TableHead>Hour</TableHead><TableHead>ISBB</TableHead><TableHead>Quality</TableHead></TableRow></TableHeader><TableBody>{selected.series.map(p => <TableRow key={p.hour}><TableCell>{jam(p.hour)}</TableCell><TableCell>{p.reading ? p.reading.isbb.toFixed(1) + " °C" : "Not yet available"}</TableCell><TableCell><QualityBadge kualitas={p.kualitas} /></TableCell></TableRow>)}</TableBody></Table></AccordionContent></AccordionItem></Accordion>
     </AccordionContent></AccordionItem></Accordion>
   </div>
 }

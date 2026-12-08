@@ -10,7 +10,7 @@ import type { heatSeries } from "@/lib/heat-series"
 
 export function WbgtChart({ points }: { points: ReturnType<typeof heatSeries> }) {
   const reduceMotion = useReducedMotion()
-  if (points.some(point => point.value === null)) return <div className="min-h-48"><p className="inline-note">Ada interval tanpa bacaan valid. Nilai kosong tidak dihubungkan atau diganti menjadi nol.</p><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{points.map(point => <p key={point.label} className="text-xs">{point.label} · {point.value === null ? "Belum tersedia" : `${point.value} °C`}</p>)}</div></div>
+  if (points.some(point => point.value === null)) return <div className="min-h-48"><p className="inline-note">Some intervals have no valid reading. Empty values are not connected or replaced with zero.</p><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{points.map(point => <p key={point.label} className="text-xs">{point.label} · {point.value === null ? "Not yet available" : `${point.value} °C`}</p>)}</div></div>
   return <LineChart data={points} aspectRatio="2.7 / 1" margin={{ top: 18, right: 16, bottom: 30, left: 16 }} animationDuration={reduceMotion ? 0 : 700} yDomainTween={!reduceMotion}>
     <Grid horizontal numTicksRows={4} />
     <Line dataKey="value" stroke="var(--chart-1)" strokeWidth={2.5} curve={curveLinear} fadeEdges={false} showMarkers animate={!reduceMotion} />

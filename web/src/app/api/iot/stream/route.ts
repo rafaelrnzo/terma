@@ -7,10 +7,10 @@ export const dynamic = "force-dynamic"
 /** Live device events for signed-in screens; raw Band values only reach Klinik and Admin. */
 export async function GET(request: Request) {
   const user = userFromRequest(request)
-  if (!user) return new Response("Masuk terlebih dahulu.", { status: 401 })
+  if (!user) return new Response("Sign in first.", { status: 401 })
   const after = new URL(request.url).searchParams.get("after") ?? "0"
   const upstream = await fetch(`${iotUrl()}/api/iot/stream?after=${encodeURIComponent(after)}`, { headers: { "x-terma-key": iotKey() }, signal: request.signal }).catch(() => null)
-  if (!upstream?.ok || !upstream.body) return new Response("Server IoT tidak terhubung.", { status: 502 })
+  if (!upstream?.ok || !upstream.body) return new Response("IoT server is not connected.", { status: 502 })
   const body = upstream.body
   const encoder = new TextEncoder()
   const clinic = user.role === "KLINIK" || user.role === "ADMIN"

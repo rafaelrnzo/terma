@@ -34,13 +34,13 @@ export function workflow(s: AppState, user: User): WorkflowStep[] {
   const verified = tindakan.filter((t) => t.status === "TERVERIFIKASI").length
   const semuaTindakan = semuaDisetujui && rencana.every((r) => tindakan.some((t) => t.rencanaId === r.id))
   return [
-    { href: "/impor", no: "1", label: "Data perusahaan", peran: ["PETUGAS_DATA", "HSE"], selesai: pekerja.length > 0 && lengkap === pekerja.length, progress: pekerja.length ? `${lengkap}/${pekerja.length} pekerja dengan data awal` : "Belum ada data pekerja" },
-    { href: "/paparan", no: "2", label: "Paparan & adaptasi", peran: ["HSE"], selesai: pekerja.length > 0 && dikonfirmasi === kandidat.length, progress: kandidat.length ? `${dikonfirmasi}/${kandidat.length} pekerja dikonfirmasi` : pekerja.length ? "Tidak ada kandidat adaptasi" : "Menunggu data pekerja" },
-    { href: "/pengukuran", no: "3", label: "Pengukuran WBGT", peran: ["PETUGAS_DATA", "HSE"], selesai: valid === kualitas.length, progress: `${valid}/${kualitas.length} interval dengan bacaan valid` },
-    { href: "/rencana", no: "4", label: "Rencana & persetujuan", peran: ["HSE"], selesai: semuaDisetujui, progress: pekerja.length ? `${disetujui}/${pekerja.length} rencana disetujui` : "Menunggu data pekerja" },
-    { href: "/instruksi", no: "5", label: "Instruksi mandor", peran: ["HSE", "MANDOR"], selesai: semuaDisetujui && diakui === rencana.length, progress: rencana.length ? `${diakui}/${rencana.length} rencana diakui mandor` : "Menunggu rencana" },
-    { href: "/tindakan", no: "6", label: "Tindakan & verifikasi", peran: ["MANDOR", "HSE"], selesai: semuaTindakan && tindakan.length > 0 && verified === tindakan.length, progress: tindakan.length ? `${verified}/${tindakan.length} tindakan terverifikasi` : "Menunggu tindakan" },
-    { href: "/laporan", no: "7", label: "Laporan & audit", peran: ["HSE"], selesai: false, progress: "Rekap tanggal aktif" },
+    { href: "/impor", no: "1", label: "Company data", peran: ["PETUGAS_DATA", "HSE"], selesai: pekerja.length > 0 && lengkap === pekerja.length, progress: pekerja.length ? `${lengkap}/${pekerja.length} ${pekerja.length === 1 ? "worker" : "workers"} with baseline data` : "No worker data yet" },
+    { href: "/paparan", no: "2", label: "Exposure & adaptation", peran: ["HSE"], selesai: pekerja.length > 0 && dikonfirmasi === kandidat.length, progress: kandidat.length ? `${dikonfirmasi}/${kandidat.length} ${kandidat.length === 1 ? "worker" : "workers"} confirmed` : pekerja.length ? "No adaptation candidates" : "Waiting for worker data" },
+    { href: "/pengukuran", no: "3", label: "WBGT measurement", peran: ["PETUGAS_DATA", "HSE"], selesai: valid === kualitas.length, progress: `${valid}/${kualitas.length} ${kualitas.length === 1 ? "interval" : "intervals"} with valid readings` },
+    { href: "/rencana", no: "4", label: "Plans & approval", peran: ["HSE"], selesai: semuaDisetujui, progress: pekerja.length ? `${disetujui}/${pekerja.length} ${pekerja.length === 1 ? "plan" : "plans"} approved` : "Waiting for worker data" },
+    { href: "/instruksi", no: "5", label: "Foreman instructions", peran: ["HSE", "MANDOR"], selesai: semuaDisetujui && diakui === rencana.length, progress: rencana.length ? `${diakui}/${rencana.length} ${rencana.length === 1 ? "plan" : "plans"} acknowledged by foremen` : "Waiting for plans" },
+    { href: "/tindakan", no: "6", label: "Actions & verification", peran: ["MANDOR", "HSE"], selesai: semuaTindakan && tindakan.length > 0 && verified === tindakan.length, progress: tindakan.length ? `${verified}/${tindakan.length} ${tindakan.length === 1 ? "action" : "actions"} verified` : "Waiting for actions" },
+    { href: "/laporan", no: "7", label: "Report & audit", peran: ["HSE"], selesai: false, progress: "Active date summary" },
   ]
 }
 
@@ -52,5 +52,5 @@ export function nextWorkflowStep(s: AppState, user: User) {
     const perluLapor = s.tindakan.some((t) => ids.has(t.rencanaId) && t.status === "DIAKUI")
     return perluLapor ? steps[5] : steps[4].selesai ? steps[5] : steps[4]
   }
-  return steps.find((st) => st.peran.includes(user.role) && !st.selesai) ?? steps[2]
+  return steps.find((st) => (user.role === "ADMIN" || st.peran.includes(user.role)) && !st.selesai) ?? steps[2]
 }
