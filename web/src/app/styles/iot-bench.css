@@ -1,12 +1,12 @@
-.iot-workbench.iso {
+.iot-workbench.iso, .login-art.iso {
   --anatomy-paper: var(--card); --anatomy-face: var(--card); --anatomy-top: var(--card);
   --anatomy-shade-0: #c4c8ce; --anatomy-shade-1: #d8dce1; --anatomy-shade-2: #e6e9ed; --anatomy-shade-3: #f0f2f5;
   --anatomy-hi: #303744; --anatomy-mid: #828c9d; --anatomy-lo: #abb3c0; --anatomy-faint: #d0d5de;
   --anatomy-lit: var(--primary); --anatomy-lit-top: var(--primary); --anatomy-lit-shade: var(--primary);
   --anatomy-weight: .65px; --anatomy-dot: var(--muted-foreground);
-  overflow: hidden; margin-bottom: 1.5rem;
 }
-.dark .iot-workbench.iso { --anatomy-shade-0:#111317; --anatomy-shade-1:#1c1f25; --anatomy-shade-2:#272b33; --anatomy-shade-3:#313640; --anatomy-top:#393f49; --anatomy-hi:#cbd1dc; --anatomy-mid:#808b9c; --anatomy-lo:#555e6d; --anatomy-faint:#383e48; }
+.iot-workbench.iso { overflow: hidden; margin-bottom: 1.5rem; }
+.dark .iot-workbench.iso, .dark .login-art.iso { --anatomy-shade-0:#111317; --anatomy-shade-1:#1c1f25; --anatomy-shade-2:#272b33; --anatomy-shade-3:#313640; --anatomy-top:#393f49; --anatomy-hi:#cbd1dc; --anatomy-mid:#808b9c; --anatomy-lo:#555e6d; --anatomy-faint:#383e48; }
 .iot-bench-heading { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding:1.5rem; }
 .iot-bench-heading h2 { margin-top:.65rem; font-size:1.4rem; letter-spacing:-.035em; font-weight:600; }
 .iot-bench-heading p:last-child { margin-top:.6rem; color:var(--muted-foreground); font-size:.8125rem; line-height:1.7; max-width:39rem; }
