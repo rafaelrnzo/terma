@@ -79,3 +79,16 @@
 @media(max-width:900px) { .iot-bench-layout { grid-template-columns:minmax(0,1fr); } .iot-detail { border-left:0; border-top:1px solid var(--border); } .iot-detail .iot-metric-pair { max-width:26rem; } .iot-metric-hero dd { font-size:2.75rem; } }
 @media(max-width:600px) { .iot-bench-heading,.iot-detail { padding:1.125rem; } .iot-controls { padding:0 1.125rem 1rem; gap:.4rem; } .iot-controls button { padding:.5rem .65rem; } .iot-figure { padding:1rem .65rem; } .iot-figure .iso-svg { min-height:250px; height:270px; } .iot-figure-top,.iot-figure-bottom { padding:0 .4rem; } .iot-summary-strip { padding:1rem; gap:.75rem 1.25rem; } .iot-summary-strip a { margin-left:0; } }
 @media(prefers-reduced-motion:reduce) { .iot-controls button { transition:none; } }
+
+/* Login figure motion: drift, staggered callouts, flowing leaders, pulsing anchors, readings travelling to the gateway. */
+.login-art-float { animation: login-float 7s ease-in-out infinite; }
+.login-callout { opacity: 0; animation: login-in .6s ease-out forwards; }
+.login-callout line { animation: login-dash 1.2s linear infinite; }
+.login-ring { transform-box: fill-box; transform-origin: center; animation: login-ring 2.4s ease-out infinite; }
+.login-packet { opacity: 0; animation: login-packet 2.7s ease-in-out infinite; }
+@keyframes login-float { 50% { transform: translateY(-6px); } }
+@keyframes login-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes login-dash { to { stroke-dashoffset: -12; } }
+@keyframes login-ring { from { opacity: .6; transform: scale(.5); } to { opacity: 0; transform: scale(1.8); } }
+@keyframes login-packet { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@media (prefers-reduced-motion: reduce) { .login-art-float, .login-callout line, .login-ring, .login-packet { animation: none; } .login-callout { animation: none; opacity: 1; } }

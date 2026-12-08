@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState, type CSSProperties, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -59,14 +59,17 @@ export function LoginScreen() {
       </form>
       <figure className="login-art iso relative hidden flex-col justify-center bg-primary/5 p-10 lg:flex" aria-labelledby="login-art-caption">
         <svg className="iso-svg" viewBox="110 40 720 470" role="img" aria-label="TERMA devices: Station, Water Station, Band, and Gateway">
-          {/* SAFETY: geometry is generated locally from the Anatomy kit; no user content enters the SVG markup. */}
-          <g dangerouslySetInnerHTML={{ __html: DEVICE_ART }} />
-          <g aria-hidden="true">{CALLOUTS.map(({ key, label, note, at: [x, y] }) => { const [ax, ay] = DEVICE_ANCHORS[key]; return <g key={key}>
-            <line x1={ax} y1={ay} x2={x} y2={y} stroke="var(--primary)" strokeWidth="1" strokeDasharray="3 3" />
-            <circle cx={ax} cy={ay} r="4" fill="var(--primary)" /><circle cx={ax} cy={ay} r="9" fill="none" stroke="var(--primary)" opacity=".35" />
-            <text x={x} y={y < ay ? y - 24 : y + 18} textAnchor="middle" className="fill-foreground text-[14px] font-semibold">{label}</text>
-            <text x={x} y={y < ay ? y - 9 : y + 33} textAnchor="middle" className="fill-muted-foreground text-[11px]">{note}</text>
-          </g> })}</g>
+          <g className="login-art-float">
+            {/* SAFETY: geometry is generated locally from the Anatomy kit; no user content enters the SVG markup. */}
+            <g dangerouslySetInnerHTML={{ __html: DEVICE_ART }} />
+            <g aria-hidden="true">{CALLOUTS.filter(({ key }) => key !== "gateway").map(({ key }, i) => { const [ax, ay] = DEVICE_ANCHORS[key], [gx, gy] = DEVICE_ANCHORS.gateway; return <circle key={key} className="login-packet" cx={ax} cy={ay} r="3.5" fill="var(--primary)" style={{ "--dx": `${gx - ax}px`, "--dy": `${gy - ay}px`, animationDelay: `${1.6 + i * 0.9}s` } as CSSProperties} /> })}</g>
+            <g aria-hidden="true">{CALLOUTS.map(({ key, label, note, at: [x, y] }, i) => { const [ax, ay] = DEVICE_ANCHORS[key]; return <g key={key} className="login-callout" style={{ animationDelay: `${0.3 + i * 0.15}s` }}>
+              <line x1={ax} y1={ay} x2={x} y2={y} stroke="var(--primary)" strokeWidth="1" strokeDasharray="3 3" />
+              <circle cx={ax} cy={ay} r="4" fill="var(--primary)" /><circle className="login-ring" cx={ax} cy={ay} r="9" fill="none" stroke="var(--primary)" style={{ animationDelay: `${i * 0.5}s` }} />
+              <text x={x} y={y < ay ? y - 24 : y + 18} textAnchor="middle" className="fill-foreground text-[14px] font-semibold">{label}</text>
+              <text x={x} y={y < ay ? y - 9 : y + 33} textAnchor="middle" className="fill-muted-foreground text-[11px]">{note}</text>
+            </g> })}</g>
+          </g>
         </svg>
         <figcaption id="login-art-caption" className="absolute inset-x-10 bottom-8 text-sm text-muted-foreground"><span className="font-medium text-foreground">Every reading, connected.</span> Station, Water Station and Band report to the site gateway in real time.</figcaption>
       </figure>
