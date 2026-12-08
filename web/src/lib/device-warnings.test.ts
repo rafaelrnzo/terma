@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { emptyWorkspaceState, reducer, rencanaAktif } from "./store"
 import { currentBandAllocations } from "./band-management"
 import { hariIni } from "./config"
@@ -9,6 +9,10 @@ import { currentShift, managementOf } from "./management-state"
 import type { IotEvent, IotReading } from "./iot"
 import type { PersonalDeviceEvent } from "./personal-telemetry"
 import type { Action, AppState } from "./store-state"
+
+// ponytail: pin the clock to midday WIB so "two hours ago" never crosses midnight into yesterday's shift.
+beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-11-06T12:00:00+07:00")) })
+afterEach(() => { vi.useRealTimers() })
 
 const run = (s: AppState, ...a: Action[]) => a.reduce(reducer, s)
 const worker = (kode: string, kartuUid?: string): Action => ({ type: "SIMPAN_PEKERJA", input: { kode, nama: kode, reguKode: "COR", tanggalMulai: "2026-01-01", tugasKode: "PEMERIKSAAN", zonaKode: "GUDANG", apd: "Standard", kartuUid } })
